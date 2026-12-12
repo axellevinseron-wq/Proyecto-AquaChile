@@ -19,7 +19,7 @@ class DatosInicialesCvTest {
         var adjuntos = mock(CvAdjuntoRepository.class);
         var seed = new DatosInicialesCv(ofertas, personas, postulaciones, adjuntos, carpeta.toString());
         seed.run(null);
-        verify(ofertas, times(3)).save(any());
+        verify(ofertas, times(6)).save(any());
         verify(personas, times(6)).save(any());
         verify(postulaciones, times(6)).save(any());
         verify(adjuntos, times(6)).save(any());
@@ -29,7 +29,7 @@ class DatosInicialesCvTest {
         when(postulaciones.existsById(any())).thenReturn(true);
         when(adjuntos.findByPostulacionId(any())).thenReturn(Optional.of(mock(cl.aquachile.backend.archivo.entity.CvAdjunto.class)));
         seed.run(null);
-        verify(ofertas, times(3)).save(any());
+        verify(ofertas, times(6)).save(any());
         verify(personas, times(6)).save(any());
         verify(postulaciones, times(6)).save(any());
         verify(adjuntos, times(6)).save(any());

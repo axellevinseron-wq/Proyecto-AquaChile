@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import { loginApi } from "../apiClient";
+import { validarLogin } from "../validacionesFormularios";
 
 const CLAVE_USUARIO = "vcm-usuario-recordado";
 
@@ -16,123 +17,432 @@ function leerUsuarioRecordado() {
 function guardarUsuarioRecordado(valor) {
   try {
     if (valor) {
-      localStorage.setItem(CLAVE_USUARIO, valor);
+      localStorage.setItem(
+        CLAVE_USUARIO,
+        valor
+      );
     } else {
-      localStorage.removeItem(CLAVE_USUARIO);
+      localStorage.removeItem(
+        CLAVE_USUARIO
+      );
     }
   } catch {
-    // El almacenamiento del navegador puede estar deshabilitado.
+    // El almacenamiento del navegador
+    // puede estar deshabilitado.
   }
 }
 
 function LoginPage({ onLogin }) {
-  const [usuario, setUsuario] = useState(leerUsuarioRecordado);
-  const [clave, setClave] = useState("");
-  const [recordar, setRecordar] = useState(() => leerUsuarioRecordado() !== "");
-  const [mensaje, setMensaje] = useState("");
+
+  const [usuario, setUsuario] =
+    useState(leerUsuarioRecordado);
+
+  const [clave, setClave] =
+    useState("");
+
+  const [recordar, setRecordar] =
+    useState(
+      () =>
+        leerUsuarioRecordado() !== ""
+    );
+
+  const [mensaje, setMensaje] =
+    useState("");
+
+  const [
+    erroresCampos,
+    setErroresCampos
+  ] = useState({});
+
 
   async function enviar(evento) {
+
     evento.preventDefault();
-    const nombre = usuario.trim();
 
-    if (!nombre || !clave) {
-      setMensaje("Ingresa tu usuario y contraseña.");
+    const correo =
+      usuario.trim();
+
+
+    // ========================================
+    // VALIDACIÓN FRONTEND
+    // ========================================
+
+    const errores =
+      validarLogin(
+        correo,
+        clave
+      );
+
+
+    if (
+      Object.keys(errores).length > 0
+    ) {
+
+      setErroresCampos(
+        errores
+      );
+
+      setMensaje(
+        "Revisa los datos de acceso."
+      );
+
       return;
     }
 
-    let sesion;
+
+    // Limpiamos errores anteriores
+    setErroresCampos({});
+    setMensaje("");
+
+
+    // ========================================
+    // LOGIN CONTRA BACKEND
+    // ========================================
+
     try {
-      sesion = await loginApi(nombre, clave);
-    } catch {
-      setMensaje("No fue posible iniciar sesión. Revisa tus credenciales y la conexión con el servidor.");
-      return;
+
+      const sesion =
+        await loginApi(
+          correo,
+          clave
+        );
+
+
+      guardarUsuarioRecordado(
+        recordar
+          ? correo
+          : ""
+      );
+
+
+      onLogin(
+        sesion
+      );
+
+
+    } catch (err) {
+
+
+      // Credenciales incorrectas
+      if (
+        err.status === 401
+      ) {
+
+        setMensaje(
+          "Correo o contraseña incorrectos."
+        );
+
+
+      // Usuario sin permisos
+      } else if (
+        err.status === 403
+      ) {
+
+        setMensaje(
+          "No tienes permisos para acceder al sistema."
+        );
+
+
+      // Otros errores
+      } else {
+
+        setMensaje(
+          err.message ||
+          "No fue posible iniciar sesión."
+        );
+      }
     }
-    guardarUsuarioRecordado(recordar ? nombre : "");
-    onLogin(sesion);
   }
 
+
   return (
+
     <main className="login-page">
+
       <div className="login-shell">
-      <form className="login-card" onSubmit={enviar} noValidate>
 
-        <h1 className="login-titulo">Iniciar sesión</h1>
 
-        <div className="login-campo">
-          <span className="login-campo__icono" aria-hidden="true">
-            <Icon nombre="user" size={16} />
-          </span>
-          <label className="visually-hidden" htmlFor="login-usuario">Usuario</label>
-          <input
-            id="login-usuario"
-            type="email"
-            autoComplete="username"
-            placeholder="Correo electrónico"
-            value={usuario}
-            onChange={(evento) => {
-              setUsuario(evento.target.value);
-              setMensaje("");
-            }}
-          />
-        </div>
+        <form
+          className="login-card"
+          onSubmit={enviar}
+          noValidate
+        >
 
-        <div className="login-campo">
-          <span className="login-campo__icono" aria-hidden="true">
-            <Icon nombre="lock" size={16} />
-          </span>
-          <label className="visually-hidden" htmlFor="login-clave">Contraseña</label>
-          <input
-            id="login-clave"
-            type="password"
-            autoComplete="current-password"
-            placeholder="Contraseña"
-            value={clave}
-            onChange={(evento) => {
-              setClave(evento.target.value);
-              setMensaje("");
-            }}
-          />
-        </div>
 
-        {mensaje && (
-          <p className="login-mensaje" role="alert">
-            {mensaje}
+          <h1 className="login-titulo">
+            Iniciar sesión
+          </h1>
+
+
+          {/* ============================== */}
+          {/* CORREO ELECTRÓNICO             */}
+          {/* ============================== */}
+
+          <div className="login-campo-grupo">
+
+            <div className="login-campo">
+
+              <span
+                className="login-campo__icono"
+                aria-hidden="true"
+              >
+                <Icon
+                  nombre="user"
+                  size={16}
+                />
+              </span>
+
+
+              <label
+                className="visually-hidden"
+                htmlFor="login-usuario"
+              >
+                Correo electrónico
+              </label>
+
+
+              <input
+                id="login-usuario"
+                type="email"
+                autoComplete="username"
+                placeholder="Correo electrónico"
+                value={usuario}
+                className={
+                  erroresCampos.correo
+                    ? "is-invalid"
+                    : ""
+                }
+                onChange={(evento) => {
+
+                  setUsuario(
+                    evento.target.value
+                  );
+
+
+                  // Elimina solamente
+                  // el error del correo
+                  setErroresCampos(
+                    (actual) => ({
+                      ...actual,
+                      correo: "",
+                    })
+                  );
+
+
+                  // También quitamos
+                  // el mensaje general
+                  setMensaje("");
+                }}
+              />
+
+            </div>
+
+
+            {erroresCampos.correo && (
+
+              <div
+                className="login-error-campo"
+                role="alert"
+              >
+                {erroresCampos.correo}
+              </div>
+
+            )}
+
+          </div>
+
+
+          {/* ============================== */}
+          {/* CONTRASEÑA                    */}
+          {/* ============================== */}
+
+          <div className="login-campo-grupo">
+
+            <div className="login-campo">
+
+              <span
+                className="login-campo__icono"
+                aria-hidden="true"
+              >
+                <Icon
+                  nombre="lock"
+                  size={16}
+                />
+              </span>
+
+
+              <label
+                className="visually-hidden"
+                htmlFor="login-clave"
+              >
+                Contraseña
+              </label>
+
+
+              <input
+                id="login-clave"
+                type="password"
+                autoComplete="current-password"
+                placeholder="Contraseña"
+                value={clave}
+                className={
+                  erroresCampos.password
+                    ? "is-invalid"
+                    : ""
+                }
+                onChange={(evento) => {
+
+                  setClave(
+                    evento.target.value
+                  );
+
+
+                  // Elimina solamente
+                  // el error de contraseña
+                  setErroresCampos(
+                    (actual) => ({
+                      ...actual,
+                      password: "",
+                    })
+                  );
+
+
+                  // Quitamos mensaje general
+                  setMensaje("");
+                }}
+              />
+
+            </div>
+
+
+            {erroresCampos.password && (
+
+              <div
+                className="login-error-campo"
+                role="alert"
+              >
+                {erroresCampos.password}
+              </div>
+
+            )}
+
+          </div>
+
+
+          {/* ============================== */}
+          {/* ERROR GENERAL                 */}
+          {/* ============================== */}
+
+          {mensaje && (
+
+            <p
+              className="login-mensaje"
+              role="alert"
+            >
+              {mensaje}
+            </p>
+
+          )}
+
+
+          {/* ============================== */}
+          {/* RECORDAR USUARIO              */}
+          {/* ============================== */}
+
+          <div className="login-opciones">
+
+            <label className="login-recordar">
+
+              <input
+                type="checkbox"
+                checked={recordar}
+                onChange={(evento) =>
+                  setRecordar(
+                    evento.target.checked
+                  )
+                }
+              />
+
+              Recordarme
+
+            </label>
+
+          </div>
+
+
+          {/* ============================== */}
+          {/* BOTÓN LOGIN                   */}
+          {/* ============================== */}
+
+          <button
+            type="submit"
+            className="login-boton"
+          >
+            INGRESAR
+          </button>
+
+
+          {/* ============================== */}
+          {/* LINKS                         */}
+          {/* ============================== */}
+
+          <div className="login-accesos">
+
+            <Link
+              to="/empleos"
+              className="login-olvido"
+            >
+              Ver ofertas de trabajo
+            </Link>
+
+
+            <Link
+              to="/solicitud?tab=enviar"
+              className="login-olvido"
+            >
+              Enviar una solicitud de acceso
+            </Link>
+
+
+            <Link
+              to="/solicitud?tab=estado"
+              className="login-olvido"
+            >
+              Ver el estado de mi solicitud
+            </Link>
+
+          </div>
+
+
+        </form>
+
+
+        {/* ============================== */}
+        {/* PANEL DERECHO                 */}
+        {/* ============================== */}
+
+        <aside
+          className="login-hero"
+          aria-hidden="true"
+        >
+
+          <h2 className="login-hero__titulo">
+            Bienvenido.
+          </h2>
+
+
+          <p className="login-hero__texto">
+            Gestiona candidatos,
+            indicadores y solicitudes
+            del proceso psicolaboral
+            en un solo lugar.
           </p>
-        )}
 
-        <div className="login-opciones">
-          <label className="login-recordar">
-            <input
-              type="checkbox"
-              checked={recordar}
-              onChange={(evento) => setRecordar(evento.target.checked)}
-            />
-            Recordarme
-          </label>
-        </div>
+        </aside>
 
-        <button type="submit" className="login-boton">
-          INGRESAR
-        </button>
 
-        <div className="login-accesos">
-          <Link to="/empleos" className="login-olvido">Ver ofertas de trabajo</Link>
-          <Link to="/solicitud?tab=enviar" className="login-olvido">
-            Enviar una solicitud de acceso
-          </Link>
-          <Link to="/solicitud?tab=estado" className="login-olvido">
-            Ver el estado de mi solicitud
-          </Link>
-        </div>
-      </form>
-
-      <aside className="login-hero" aria-hidden="true">
-        <h2 className="login-hero__titulo">Bienvenido.</h2>
-        <p className="login-hero__texto">
-          Gestiona candidatos, indicadores y solicitudes del proceso psicolaboral en un solo lugar.
-        </p>
-      </aside>
       </div>
+
     </main>
   );
 }
