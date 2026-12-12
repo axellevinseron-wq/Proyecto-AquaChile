@@ -37,6 +37,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     if (usuario.isEnabled()) {
                         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                                 usuario, null, usuario.getAuthorities());
+                                System.out.println(
+                                    "Usuario autenticado: " + usuario.getUsername()
+                                );
+
+                                System.out.println(
+                                    "Authorities: " + usuario.getAuthorities()
+                                );
                         auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                         SecurityContextHolder.getContext().setAuthentication(auth);
                     }

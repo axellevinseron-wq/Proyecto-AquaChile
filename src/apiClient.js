@@ -20,6 +20,50 @@ export function guardarSesionApi(sesion) {
   }
 }
 
+// Convierte los errores que vienen del backend en:
+//
+// {
+//   correo: "Ingresa un correo válido",
+//   nombre: "El nombre es obligatorio"
+// }
+function normalizarErroresCampos(errors) {
+  if (!errors) return {};
+
+  if (Array.isArray(errors)) {
+    return errors.reduce((resultado, error) => {
+      if (error?.field) {
+        resultado[error.field] = error.message || "Valor inválido.";
+      }
+      return resultado;
+    }, {});
+  }
+
+  if (typeof errors === "object") {
+    return errors;
+  }
+
+  return {};
+}
+
+function mensajeSegunEstado(status) {
+  switch (status) {
+    case 400:
+      return "Revisa los datos ingresados.";
+    case 401:
+      return "Tu sesión no es válida. Inicia sesión nuevamente.";
+    case 403:
+      return "No tienes permisos para realizar esta acción.";
+    case 404:
+      return "El registro solicitado no fue encontrado.";
+    case 409:
+      return "Ya existe un registro con estos datos.";
+    case 500:
+      return "Ocurrió un problema en el servidor. Intenta nuevamente.";
+    default:
+      return `Error HTTP ${status}`;
+  }
+}
+
 export async function apiFetch(ruta, opciones = {}) {
   const sesion = leerSesionApi();
 
@@ -30,29 +74,48 @@ export async function apiFetch(ruta, opciones = {}) {
   }
 
   if (
-      opciones.body &&
-      !(opciones.body instanceof FormData)
+    opciones.body &&
+    !(opciones.body instanceof FormData)
   ) {
     headers.set("Content-Type", "application/json");
   }
 
-  const respuesta = await fetch(`${API}${ruta}`, {
-    ...opciones,
-    headers,
-  });
+  let respuesta;
+
+  try {
+    respuesta = await fetch(`${API}${ruta}`, {
+      ...opciones,
+      headers,
+    });
+  } catch {
+    const error = new Error(
+      "No fue posible conectar con el servidor. Verifica que el backend esté iniciado."
+    );
+
+    error.status = 0;
+    error.fieldErrors = {};
+
+    throw error;
+  }
 
   if (respuesta.status === 401) {
     guardarSesionApi(null);
   }
 
   if (!respuesta.ok) {
-    const error = await respuesta.json().catch(() => ({}));
+    const datosError = await respuesta.json().catch(() => ({}));
 
-    throw new Error(
-        error.detail ||
-        error.message ||
-        `Error HTTP ${respuesta.status}`
+    const error = new Error(
+      datosError.detail ||
+      datosError.message ||
+      mensajeSegunEstado(respuesta.status)
     );
+
+    error.status = respuesta.status;
+    error.fieldErrors = normalizarErroresCampos(datosError.errors);
+    error.data = datosError;
+
+    throw error;
   }
 
   if (respuesta.status === 204) {
@@ -65,11 +128,14 @@ export async function apiFetch(ruta, opciones = {}) {
 export async function loginApi(correo, password) {
   const respuesta = await apiFetch("/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ correo, password }),
+    body: JSON.stringify({
+      correo,
+      password,
+    }),
   });
 
   if (!respuesta.token) {
-    throw new Error("El servidor no devolvio un token JWT.");
+    throw new Error("El servidor no devolvió un token JWT.");
   }
 
   const sesion = {
@@ -77,16 +143,19 @@ export async function loginApi(correo, password) {
     usuario: respuesta.nombre || respuesta.correo || correo,
     correo: respuesta.correo || correo,
     rolApi: respuesta.rol,
+
     rol:
-        respuesta.rol === "ADMIN"
-            ? "Administrador"
-            : respuesta.rol === "EVALUADOR"
-                ? "Evaluador"
-                : "Analista",
+      respuesta.rol === "ADMIN"
+        ? "Administrador"
+        : respuesta.rol === "EVALUADOR"
+          ? "Evaluador"
+          : "Analista",
+
     permisos: {
       indicadores: true,
       candidatos: true,
-      solicitudes: respuesta.rol !== "ANALISTA_RECLUTAMIENTO",
+      solicitudes:
+        respuesta.rol !== "ANALISTA_RECLUTAMIENTO",
     },
   };
 

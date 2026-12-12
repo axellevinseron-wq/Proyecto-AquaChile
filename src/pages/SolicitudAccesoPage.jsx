@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { FechaHora } from "../components/Reloj";
-import { correoValido, rutValido, telefonoValido } from "../logica";
+import {validarSolicitudAcceso,validarConsultaAcceso,erroresDesdeApi,} from "../validacionesFormularios";
 import { crearSolicitudAccesoApi, consultarSolicitudAccesoApi } from "../solicitudesAccesoApi";
 import "./SolicitudAccesoPage.css";
 
@@ -27,50 +27,286 @@ function etiquetaEstado(estado) {
 function Formulario({ alCrear }) {
   const [datos, setDatos] = useState(INICIAL);
   const [error, setError] = useState("");
+  const [erroresCampos,setErroresCampos] = useState({});
   const [cv, setCv] = useState(null);
   const [cargando, setCargando] = useState(false);
   const cambiar = (e) => {
-    const { name, value } = e.target;
-    setDatos((actual) => ({ ...actual, [name]: name === "rut" ? formatearRut(value) : value }));
+    const { name, value } =
+      e.target;
+
+    setDatos((actual) => ({
+      ...actual,
+
+      [name]:
+        name === "rut"
+          ? formatearRut(value)
+          : value,
+    }));
+
+    setErroresCampos((actual) => ({
+      ...actual,
+      [name]: "",
+    }));
+
     setError("");
   };
 
   async function enviar(e) {
     e.preventDefault();
-    if (Object.values(datos).some((v) => !v.trim())) return setError("Completa todos los campos.");
-    if (!cv) return setError("Debes adjuntar tu currículum vitae en PDF.");
-    if (cv.size > 10 * 1024 * 1024) return setError("El CV no puede superar 10 MB.");
-    if (!cv.name.toLowerCase().endsWith(".pdf") || cv.type && cv.type !== "application/pdf") return setError("El CV debe ser un archivo PDF.");
-    if (!rutValido(datos.rut)) return setError("El RUT ingresado no es válido. Comprueba su dígito verificador.");
-    if (!telefonoValido(datos.telefono)) return setError("Ingresa un teléfono válido, por ejemplo +56 9 1234 5678.");
-    if (!correoValido(datos.correo)) return setError("Ingresa un correo electrónico válido.");
-    if (/\s/.test(datos.usuario.trim())) return setError("El nombre de usuario no debe contener espacios.");
+
+    const errores =
+      validarSolicitudAcceso(
+        datos,
+        cv
+      );
+
+    if (Object.keys(errores).length > 0) {
+      setErroresCampos(errores);
+
+      setError(
+        "Revisa los campos marcados antes de enviar la solicitud."
+      );
+
+      return;
+    }
+
     setCargando(true);
+    setError("");
+    setErroresCampos({});
+
     try {
-      const resultado = await crearSolicitudAccesoApi(datos, cv);
-      if (!resultado.codigoSeguimiento) throw new Error("El servidor no devolvió un código de seguimiento.");
-      alCrear({ correo: datos.correo.trim(), codigo: resultado.codigoSeguimiento });
+      const resultado =
+        await crearSolicitudAccesoApi(
+          datos,
+          cv
+        );
+
+      if (!resultado.codigoSeguimiento) {
+        throw new Error(
+          "El servidor no devolvió un código de seguimiento."
+        );
+      }
+
+      alCrear({
+        correo:
+          datos.correo.trim(),
+
+        codigo:
+          resultado.codigoSeguimiento,
+      });
+
       setDatos(INICIAL);
+      setCv(null);
+
     } catch (err) {
-      setError(err.message || "No se pudo registrar la solicitud.");
+
+      const erroresBackend =
+        erroresDesdeApi(
+          err,
+          {
+            usuarioSolicitado:
+              "usuario",
+          }
+        );
+
+      setErroresCampos(
+        erroresBackend
+      );
+
+      setError(
+        err.message ||
+        "No se pudo registrar la solicitud."
+      );
+
     } finally {
       setCargando(false);
     }
   }
 
   return (
-    <form onSubmit={enviar} className="sa-form">
+    <form onSubmit={enviar}className="sa-form"noValidate>
       <div className="sa-form-grid">
-        <label>Nombre <input name="nombre" autoComplete="given-name" value={datos.nombre} onChange={cambiar} required maxLength={100} /></label>
-        <label>Apellido <input name="apellido" autoComplete="family-name" value={datos.apellido} onChange={cambiar} required maxLength={100} /></label>
-        <label>RUT <input name="rut" placeholder="12.345.678-5" value={datos.rut} onChange={cambiar} required maxLength={12} /></label>
-        <label>Teléfono <input name="telefono" type="tel" placeholder="+56 9 1234 5678" autoComplete="tel" value={datos.telefono} onChange={cambiar} required /></label>
-        <label>Correo electrónico <input name="correo" type="email" autoComplete="email" value={datos.correo} onChange={cambiar} required maxLength={200} /></label>
-        <label>Usuario solicitado <input name="usuario" autoComplete="off" value={datos.usuario} onChange={cambiar} required maxLength={80} /></label>
-        <label className="sa-full">Motivo de la solicitud <textarea name="motivo" value={datos.motivo} onChange={cambiar} required rows={4} maxLength={2000} placeholder="Explica brevemente por qué necesitas acceder al sistema." /></label>
+        <label>Nombre <input
+          name="nombre"
+          autoComplete="given-name"
+          value={datos.nombre}
+          onChange={cambiar}
+          maxLength={100}
+          className={
+            erroresCampos.nombre
+              ? "is-invalid"
+              : ""
+          }
+        />
+
+        {erroresCampos.nombre && (
+          <span className="invalid-feedback d-block">
+            {erroresCampos.nombre}
+          </span>
+        )}
+        </label>
+
+        <label>Apellido <input
+          name="apellido"
+          autoComplete="family-name"
+          value={datos.apellido}
+          onChange={cambiar}
+          maxLength={100}
+          className={
+            erroresCampos.apellido
+              ? "is-invalid"
+              : ""
+          }
+        />
+
+        {erroresCampos.apellido && (
+          <span className="invalid-feedback d-block">
+            {erroresCampos.apellido}
+          </span>
+        )}
+        </label>
+
+        <label>RUT <input
+          name="rut"
+          placeholder="12.345.678-5"
+          value={datos.rut}
+          onChange={cambiar}
+          maxLength={12}
+          className={
+            erroresCampos.rut
+              ? "is-invalid"
+              : ""
+          }
+        />
+
+        {erroresCampos.rut && (
+          <span className="invalid-feedback d-block">
+            {erroresCampos.rut}
+          </span>
+        )}
+        </label>
+        
+        <label>Teléfono <input
+          name="telefono"
+          type="tel"
+          autoComplete="tel"
+          placeholder="+56 9 1234 5678"
+          value={datos.telefono}
+          onChange={cambiar}
+          maxLength={18}
+          className={
+            erroresCampos.telefono
+              ? "is-invalid"
+              : ""
+          }
+        />
+
+        {erroresCampos.telefono && (
+          <span className="invalid-feedback d-block">
+            {erroresCampos.telefono}
+          </span>
+        )}
+        </label>
+
+        <label>Correo electrónico <input
+          name="correo"
+          type="email"
+          autoComplete="email"
+          placeholder="nombre@correo.cl"
+          value={datos.correo}
+          onChange={cambiar}
+          maxLength={200}
+          className={
+            erroresCampos.correo
+              ? "is-invalid"
+              : ""
+          }
+        />
+
+        {erroresCampos.correo && (
+          <span className="invalid-feedback d-block">
+            {erroresCampos.correo}
+          </span>
+        )}
+        </label>
+
+        <label>Usuario solicitado <input
+          name="usuario"
+          type="text"
+          autoComplete="username"
+          placeholder="Ej: mrojas"
+          value={datos.usuario}
+          onChange={cambiar}
+          maxLength={100}
+          className={
+            erroresCampos.usuario
+              ? "is-invalid"
+              : ""
+          }
+        />
+
+        {erroresCampos.usuario && (
+          <span className="invalid-feedback d-block">
+            {erroresCampos.usuario}
+          </span>
+        )}
+        </label>
+
+        <label className="sa-full">Motivo de la solicitud <textarea
+          name="motivo"
+          value={datos.motivo}
+          onChange={cambiar}
+          rows={4}
+          maxLength={2000}
+          placeholder="Explica brevemente por qué necesitas acceder al sistema."
+          className={
+            erroresCampos.motivo
+              ? "is-invalid"
+              : ""
+          }
+        />
+
+        <small>
+          {datos.motivo.length}/2000 caracteres
+        </small>
+
+        {erroresCampos.motivo && (
+          <span className="invalid-feedback d-block">
+            {erroresCampos.motivo}
+          </span>
+        )}
+        </label>
+
         <label className="sa-full sa-cv-label">Currículum vitae (obligatorio)
           <span className="sa-cv-hint">Adjunta tu CV en formato PDF, máximo 10 MB. Solo el administrador podrá descargarlo.</span>
-          <input type="file" accept=".pdf,application/pdf" required onChange={(e) => { setCv(e.target.files?.[0] || null); setError(""); }} />
+          <input
+            type="file"
+            accept=".pdf,application/pdf"
+            className={
+              erroresCampos.cv
+                ? "is-invalid"
+                : ""
+            }
+            onChange={(e) => {
+              setCv(
+                e.target.files?.[0] || null
+              );
+
+              setErroresCampos((actual) => ({
+                ...actual,
+                cv: "",
+              }));
+
+              setError("");
+            }}
+          />
+
+          {erroresCampos.cv && (
+            <span className="invalid-feedback d-block">
+              {erroresCampos.cv}
+            </span>
+          )}
+
           {cv && <span className="sa-cv-selected">Archivo seleccionado: {cv.name}</span>}
         </label>
       </div>
@@ -81,44 +317,263 @@ function Formulario({ alCrear }) {
 }
 
 function Estado({ inicial }) {
-  const [correo, setCorreo] = useState(inicial.correo || "");
-  const [codigo, setCodigo] = useState(inicial.codigo || "");
-  const [resultado, setResultado] = useState(null);
-  const [error, setError] = useState("");
-  const [cargando, setCargando] = useState(false);
+  const [correo, setCorreo] = useState(
+    inicial.correo || ""
+  );
+
+  const [codigo, setCodigo] = useState(
+    inicial.codigo || ""
+  );
+
+  const [resultado, setResultado] =
+    useState(null);
+
+  const [error, setError] =
+    useState("");
+
+  const [
+    erroresCampos,
+    setErroresCampos
+  ] = useState({});
+
+  const [cargando, setCargando] =
+    useState(false);
+
 
   async function consultar(e) {
     e.preventDefault();
+
     setError("");
     setResultado(null);
-    if (!correoValido(correo)) return setError("Ingresa un correo válido.");
-    if (!codigo.trim()) return setError("Ingresa el código de seguimiento.");
+
+    const errores =
+      validarConsultaAcceso(
+        correo,
+        codigo
+      );
+
+    if (
+      Object.keys(errores).length > 0
+    ) {
+      setErroresCampos(errores);
+
+      setError(
+        "Revisa los datos de la consulta."
+      );
+
+      return;
+    }
+
+    setErroresCampos({});
     setCargando(true);
+
     try {
-      setResultado(await consultarSolicitudAccesoApi(correo, codigo));
+      const respuesta =
+        await consultarSolicitudAccesoApi(
+          correo.trim(),
+          codigo.trim()
+        );
+
+      setResultado(respuesta);
+
     } catch (err) {
-      setError(err.message || "No fue posible consultar la solicitud.");
+      const erroresBackend =
+        erroresDesdeApi(err);
+
+      setErroresCampos(
+        erroresBackend
+      );
+
+      setError(
+        err.message ||
+        "No fue posible consultar la solicitud."
+      );
+
     } finally {
       setCargando(false);
     }
   }
 
+
   return (
     <>
-      <form className="sa-form" onSubmit={consultar}>
+      <form
+        className="sa-form"
+        onSubmit={consultar}
+        noValidate
+      >
         <div className="sa-form-grid">
-          <label>Correo electrónico <input type="email" autoComplete="email" value={correo} onChange={(e) => setCorreo(e.target.value)} required /></label>
-          <label>Código de seguimiento <input value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} autoComplete="off" required placeholder="Código entregado al enviar" /></label>
+
+          <label>
+            Correo electrónico
+
+            <input
+              type="email"
+              autoComplete="email"
+              value={correo}
+              onChange={(e) => {
+                setCorreo(
+                  e.target.value
+                );
+
+                setErroresCampos(
+                  (actual) => ({
+                    ...actual,
+                    correo: "",
+                  })
+                );
+
+                setError("");
+              }}
+              className={
+                erroresCampos.correo
+                  ? "is-invalid"
+                  : ""
+              }
+            />
+
+            {erroresCampos.correo && (
+              <span
+                className="invalid-feedback d-block"
+              >
+                {
+                  erroresCampos.correo
+                }
+              </span>
+            )}
+          </label>
+
+
+          <label>
+            Código de seguimiento
+
+            <input
+              value={codigo}
+              onChange={(e) => {
+                setCodigo(
+                  e.target.value
+                    .toUpperCase()
+                );
+
+                setErroresCampos(
+                  (actual) => ({
+                    ...actual,
+                    codigo: "",
+                  })
+                );
+
+                setError("");
+              }}
+              autoComplete="off"
+              placeholder="Código entregado al enviar"
+              className={
+                erroresCampos.codigo
+                  ? "is-invalid"
+                  : ""
+              }
+            />
+
+            {erroresCampos.codigo && (
+              <span
+                className="invalid-feedback d-block"
+              >
+                {
+                  erroresCampos.codigo
+                }
+              </span>
+            )}
+          </label>
+
         </div>
-        {error && <p className="sa-error" role="alert">{error}</p>}
-        <div className="sa-actions"><button type="submit" disabled={cargando}>{cargando ? "Consultando…" : "Consultar estado"}</button></div>
+
+
+        {error && (
+          <p
+            className="sa-error"
+            role="alert"
+          >
+            {error}
+          </p>
+        )}
+
+
+        <div className="sa-actions">
+          <button
+            type="submit"
+            disabled={cargando}
+          >
+            {cargando
+              ? "Consultando…"
+              : "Consultar estado"}
+          </button>
+        </div>
       </form>
-      {resultado && <section className="sa-result" aria-live="polite">
-        <div className="sa-result-head"><h3>Resultado de tu solicitud</h3><span className={`sa-status sa-status-${resultado.estado?.toLowerCase()}`}>{etiquetaEstado(resultado.estado)}</span></div>
-        {resultado.fechaCreacion && <p><strong>Fecha de envío:</strong> {formatearFecha(resultado.fechaCreacion)}</p>}
-        <p><strong>Comentarios del administrador:</strong> {resultado.comentarioAdministrador || "Todavía no hay comentarios."}</p>
-        {resultado.estado === "ACEPTADA" && <p>Tu solicitud fue aceptada. Contacta al administrador para coordinar tus credenciales. <Link to="/acceso">Volver al login</Link>.</p>}
-      </section>}
+
+
+      {resultado && (
+        <section
+          className="sa-result"
+          aria-live="polite"
+        >
+          <div className="sa-result-head">
+            <h3>
+              Resultado de tu solicitud
+            </h3>
+
+            <span
+              className={`sa-status sa-status-${resultado.estado?.toLowerCase()}`}
+            >
+              {
+                etiquetaEstado(
+                  resultado.estado
+                )
+              }
+            </span>
+          </div>
+
+
+          {resultado.fechaCreacion && (
+            <p>
+              <strong>
+                Fecha de envío:
+              </strong>{" "}
+              {
+                formatearFecha(
+                  resultado.fechaCreacion
+                )
+              }
+            </p>
+          )}
+
+
+          <p>
+            <strong>
+              Comentarios del administrador:
+            </strong>{" "}
+
+            {
+              resultado
+                .comentarioAdministrador ||
+              "Todavía no hay comentarios."
+            }
+          </p>
+
+
+          {resultado.estado ===
+            "ACEPTADA" && (
+            <p>
+              Tu solicitud fue aceptada.
+              Contacta al administrador
+              para coordinar tus
+              credenciales.{" "}
+
+              <Link to="/acceso">
+                Volver al login
+              </Link>.
+            </p>
+          )}
+        </section>
+      )}
     </>
   );
 }

@@ -105,6 +105,7 @@ export default function EvaluacionCvPage() {
   const [similitud, setSimilitud] = useState(null);
   const [comparando, setComparando] = useState(false);
   const [error, setError] = useState("");
+  const [errorSeleccion, setErrorSeleccion] = useState("");
 
   async function cargarDatos() {
     setCargando(true);
@@ -159,9 +160,17 @@ export default function EvaluacionCvPage() {
   const postulante = postulantes.find((p) => String(p.id) === String(postulacion?.postulanteId));
 
   async function descargarCv() {
-    if (!seleccion || descargando) return;
+    if (!seleccion){
+      setErrorSeleccion(
+        "Debes seleccionar una postulacion antes de descargar el CV."
+      );
+      return;
+    }
+    if(descargando) return;
+    setErrorSeleccion("");
     setDescargando(true);
     setError("");
+
     try {
       const token = leerSesionApi()?.token;
       if (!token) throw new Error("La sesión ha expirado. Inicia sesión nuevamente.");
@@ -191,10 +200,15 @@ export default function EvaluacionCvPage() {
   }
 
   async function comprobarSimilitud() {
-    if (!seleccion) return;
+    if (!seleccion){
+      setErrorSeleccion(
+        "Debes seleccionar una postulacion antes de comprobar similitud."
+      );
+      return;
+    }
+    setErrorSeleccion("");
     setComparando(true);
-    setSimilitud(null);
-    setError("");
+
     try {
       const datos = await apiFetch(`/api/ia/postulaciones/${encodeURIComponent(seleccion)}/similitud-cv`);
       setSimilitud(datos);
@@ -206,10 +220,15 @@ export default function EvaluacionCvPage() {
   }
 
   async function analizarCv() {
-    if (!seleccion) return;
+    if (!seleccion) {
+      setErrorSeleccion(
+        "Debes seleccionar una postulación antes de analizar el CV."
+      );
+      return;
+    }
+
+    setErrorSeleccion("");
     setAnalizando(true);
-    setError("");
-    setAnalisis(null);
     try {
       const respuesta = await apiFetch(`/api/ia/postulaciones/${encodeURIComponent(seleccion)}/analizar-cv`, {
         method: "POST",
@@ -243,9 +262,9 @@ export default function EvaluacionCvPage() {
             <label htmlFor="postulacion-ia" className="form-label">Postulación</label>
             <select
               id="postulacion-ia"
-              className="form-select mb-3"
+              className={`form-select ${errorSeleccion ? "is-invalid" : ""}`}
               value={seleccion}
-              onChange={(e) => { setSeleccion(e.target.value); setAnalisis(null); setSimilitud(null); setError(""); }}
+              onChange={(e) => { setSeleccion(e.target.value); setAnalisis(null); setSimilitud(null); setError("");setErrorSeleccion(""); }}
               disabled={analizando || postulaciones.length === 0}
             >
               {postulaciones.length === 0 && <option value="">No hay postulaciones registradas</option>}
@@ -259,6 +278,14 @@ export default function EvaluacionCvPage() {
                 );
               })}
             </select>
+            {errorSeleccion && (
+            <div
+              className="invalid-feedback d-block mb-3"
+              role="alert"
+            >
+              {errorSeleccion}
+            </div>
+            )}
             {postulacion && (
               <div className="mb-3">
                 <p className="mb-1"><strong>Postulante:</strong> {postulante?.nombre || "No disponible"}</p>
