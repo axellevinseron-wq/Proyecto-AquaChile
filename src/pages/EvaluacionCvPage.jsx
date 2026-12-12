@@ -1,3 +1,4 @@
+import CarpetaPrivada from "../components/CarpetaPrivada";
 import { useEffect, useState } from "react";
 import { apiFetch, leerSesionApi } from "../apiClient";
 
@@ -304,6 +305,7 @@ export default function EvaluacionCvPage() {
             </div>
           </>
         )}
+        {seleccion && <CarpetaPrivada key={seleccion} id={seleccion} />}
         {error && <div className="alert alert-danger mt-3 mb-0" role="alert">{error}</div>}
       </div>
 
