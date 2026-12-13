@@ -24,6 +24,9 @@ import java.util.*;
 @RestController
 @RequestMapping("/api/publico/postulaciones")
 public class PostulacionPublicaController {
+ @org.springframework.beans.factory.annotation.Autowired(required=false)
+ private cl.aquachile.backend.notificacion.service.ResendService resend;
+
 
     // Tamaño máximo permitido para el CV: 5 MB
     private static final long MAX_CV_BYTES = 5_000_000;
@@ -486,6 +489,7 @@ public class PostulacionPublicaController {
          * =========================================
          */
 
+        if (resend != null) resend.postulacion(postulacionId, correoLimpio);
         return ResponseEntity
                 .status(
                     HttpStatus.CREATED

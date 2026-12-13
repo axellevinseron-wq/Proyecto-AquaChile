@@ -22,6 +22,7 @@ export default function GestionPostgreSQL({ vista, sesion }) {
   const [formSolicitud, setFormSolicitud] = useState(false);
   const [candidato, setCandidato] = useState({ nombre: "", correo: "", telefono: "", rut: "" });
   const [solicitud, setSolicitud] = useState({ postulacionId: "", evaluadorId: "", observaciones: "" });
+  const [edicion, setEdicion] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const [erroresCandidato,setErroresCandidato] = useState({});
   const [erroresSolicitud,setErroresSolicitud] = useState({});
@@ -235,6 +236,13 @@ export default function GestionPostgreSQL({ vista, sesion }) {
     await ejecutar(() => apiFetch(`/api/solicitudes/${s.id}`, { method: "PUT", body: JSON.stringify(body) }), "Estado actualizado en PostgreSQL.");
   }
 
+  async function guardarObservaciones(s) {
+    const body = { postulacionId: s.postulacionId, evaluadorId: s.evaluadorId || null,
+      estado: s.estado, observaciones: edicion.texto, fechaSolicitud: s.fechaSolicitud || hoy(),
+      fechaEvaluacion: s.fechaEvaluacion || null };
+    if (await ejecutar(() => apiFetch(`/api/solicitudes/${s.id}`, { method: "PUT", body: JSON.stringify(body) }), "Observaciones guardadas en PostgreSQL.")) setEdicion(null);
+  }
+
   const campo = (
     label,
     name,
@@ -440,8 +448,12 @@ export default function GestionPostgreSQL({ vista, sesion }) {
           </tbody></table></div>
         </> : <>
           <p className="text-secondary small">{datos.solicitudes.length} solicitudes de evaluación y {postulaciones.length} postulaciones reales. Las postulaciones sin solicitud aún pueden evaluarse con IA.</p>
-          <div className="table-responsive"><table className="table table-hover align-middle"><thead><tr><th>Postulante</th><th>Oferta</th><th>Estado</th><th>Fecha</th><th>Actualizar estado</th></tr></thead><tbody>
-            {filasSolicitudes.map(s => <tr key={s.id}><td>{s.postulacion?.persona?.nombre || "Postulante"}</td><td>{s.postulacion?.oferta?.titulo || "Oferta"}</td><td>{normalizar(s.estado)}</td><td>{s.fechaSolicitud || "—"}</td><td><select aria-label={`Estado de ${s.postulacion?.persona?.nombre || s.id}`} className="form-select form-select-sm" disabled={guardando} value={normalizar(s.estado)} onChange={e => cambiarEstado(s, e.target.value)}>{ESTADOS.map(v => <option key={v}>{v}</option>)}</select></td></tr>)}
+          <div className="table-responsive"><table className="table table-hover align-middle"><thead><tr><th>Postulante</th><th>Oferta</th><th>Estado</th><th>Fecha</th><th>Actualizar estado</th><th>Observaciones</th></tr></thead><tbody>
+            {filasSolicitudes.map(s => <tr key={s.id}><td>{s.postulacion?.persona?.nombre || "Postulante"}</td><td>{s.postulacion?.oferta?.titulo || "Oferta"}</td><td>{normalizar(s.estado)}</td><td>{s.fechaSolicitud || "—"}</td><td><select aria-label={`Estado de ${s.postulacion?.persona?.nombre || s.id}`} className="form-select form-select-sm" disabled={guardando} value={normalizar(s.estado)} onChange={e => cambiarEstado(s, e.target.value)}>{ESTADOS.map(v => <option key={v}>{v}</option>)}</select></td><td style={{minWidth: 250}}>{edicion?.id === s.id ? <>
+              <textarea aria-label="Editar observaciones" className="form-control" maxLength={2000} value={edicion.texto} disabled={guardando} onChange={e => setEdicion({id:s.id,texto:e.target.value})}/>
+              <small>{edicion.texto.length}/2000</small>
+              <div className="d-flex gap-2 mt-2"><button type="button" className="btn btn-primary btn-sm" disabled={guardando} onClick={() => guardarObservaciones(s)}>Guardar</button><button type="button" className="btn btn-outline-secondary btn-sm" disabled={guardando} onClick={() => setEdicion(null)}>Cancelar</button></div>
+            </> : <><div style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{s.observaciones || "Sin observaciones"}</div><button type="button" className="btn btn-outline-primary btn-sm mt-1" disabled={guardando} onClick={() => setEdicion({id:s.id,texto:s.observaciones || ""})}>Editar observaciones</button></>}</td></tr>)}
           </tbody></table></div>
           {filasSolicitudes.length === 0 && <p>No hay solicitudes de evaluación registradas. Puedes crear una a partir de una postulación.</p>}
         </>}
