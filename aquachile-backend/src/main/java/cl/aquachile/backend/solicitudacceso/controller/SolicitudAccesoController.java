@@ -23,6 +23,8 @@ import java.util.*;
 @RestController
 @RequestMapping("/api/publico/solicitudes-acceso")
 public class SolicitudAccesoController {
+    @org.springframework.beans.factory.annotation.Autowired(required=false)
+    private cl.aquachile.backend.notificacion.service.ResendService resend;
 
     private static final long MAX_CV =
             10L * 1024 * 1024;
@@ -433,6 +435,8 @@ public class SolicitudAccesoController {
             solicitud
         );
 
+
+        if (resend != null) resend.enviar("SOLICITUD_ACCESO", null, "Nueva solicitud de acceso", "Nueva solicitud de acceso registrada. Consulta el sistema interno. Código: " + solicitud.getId(), solicitud.getId());
 
         // 15. RESPUESTA CORRECTA
 

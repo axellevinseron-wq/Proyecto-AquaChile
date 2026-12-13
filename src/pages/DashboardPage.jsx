@@ -124,7 +124,7 @@ function DashboardPage({ sesion }) {
     <main className="contenido">
       {vista === "inicio" && (
         <>
-          <h1 className="h3 mb-3">Inicio</h1>
+          <h1 className="h3 mb-3 ac-page-heading">Inicio</h1>
           {estadoIndicadores}
           {!cargandoIndicadores && !errorIndicadores && tarjetas}
 
@@ -154,11 +154,11 @@ function DashboardPage({ sesion }) {
 
       {vista === "indicadores" && (
         <>
-          <h1 className="h3 mb-3">Indicadores</h1>
+          <h1 className="h3 mb-3 ac-page-heading">Indicadores</h1>
           {estadoIndicadores}
           {!cargandoIndicadores && !errorIndicadores && tarjetas}
 
-          {!cargandoIndicadores && !errorIndicadores && <p className="small text-secondary">Las postulaciones se cuentan desde PostgreSQL. Las fechas solo aparecen cuando existe una solicitud de evaluación con fecha registrada.</p>}
+          {!cargandoIndicadores && !errorIndicadores && <p className="small text-secondary ac-redundant-copy">Las postulaciones se cuentan desde PostgreSQL. Las fechas solo aparecen cuando existe una solicitud de evaluación con fecha registrada.</p>}
           {!cargandoIndicadores && !errorIndicadores && <div className="row g-3">
             <div className="col-12 col-lg-6 d-flex flex-column gap-3">
               <div className="card card-body caja caja--azul">
@@ -214,9 +214,7 @@ function DashboardPage({ sesion }) {
 
       {vista === "usuarios" && <UsuariosPanel usuarioActual={sesion.usuario} />}
 
-      <p className="small text-secondary mt-4 mb-0">
-        Los postulantes, postulaciones, solicitudes de evaluación y solicitudes de acceso se consultan en PostgreSQL. Algunas preferencias auxiliares pueden permanecer en el navegador.
-      </p>
+      <p className="small text-secondary mt-4 mb-0 ac-redundant-copy">Los postulantes, postulaciones, solicitudes de evaluación y solicitudes de acceso se consultan en PostgreSQL. Algunas preferencias auxiliares pueden permanecer en el navegador.</p>
     </main>
   );
 }

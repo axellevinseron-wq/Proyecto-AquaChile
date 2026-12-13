@@ -667,7 +667,7 @@ public class DatosInicialesCv
                     + key
                     + ".pdf",
 
-                    filename
+                    filename, Files.readAllBytes(destination)
                 )
             );
         }

@@ -73,7 +73,7 @@ public class IaCvController {
         }
 
         try {
-            byte[] contenido = Files.readAllBytes(archivo);
+            byte[] contenido = cv.tieneContenido() ? cv.contenido() : Files.readAllBytes(archivo);
 
             String texto = pdfTextoService.extraerTexto(contenido);
 

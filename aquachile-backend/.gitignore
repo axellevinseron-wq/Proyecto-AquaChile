@@ -1,7 +1,15 @@
 target/
 .idea/
+*.iml
 .env
 .env.*
 !.env.example
 uploads/
+credentials.json
+client_secret*.json
+token.json
+*.pem
+*.key
+*.p12
+*.jks
 *.log

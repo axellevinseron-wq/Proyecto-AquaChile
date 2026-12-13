@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import CarpetaPrivada from "../components/CarpetaPrivada";
+import { useEffect, useState, useRef } from "react";
+import { createPortal } from "react-dom";
 import { apiFetch, leerSesionApi } from "../apiClient";
 
 
@@ -98,6 +100,7 @@ export default function EvaluacionCvPage() {
   const [ofertas, setOfertas] = useState([]);
   const [postulantes, setPostulantes] = useState([]);
   const [seleccion, setSeleccion] = useState("");
+  const [carpetaId, setCarpetaId] = useState(null);
   const [analisis, setAnalisis] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [analizando, setAnalizando] = useState(false);
@@ -243,7 +246,7 @@ export default function EvaluacionCvPage() {
 
   return (
     <section aria-label="Evaluación de CV con IA">
-      <h1 className="h3 mb-2">Evaluación de CV con IA</h1>
+      <h1 className="h3 mb-2 ac-page-heading">Evaluación de CV con IA</h1>
       <p className="text-secondary mb-4">
         Revisa postulaciones reales con apoyo de inteligencia artificial. La decisión final es humana.
       </p>
@@ -264,7 +267,7 @@ export default function EvaluacionCvPage() {
               id="postulacion-ia"
               className={`form-select ${errorSeleccion ? "is-invalid" : ""}`}
               value={seleccion}
-              onChange={(e) => { setSeleccion(e.target.value); setAnalisis(null); setSimilitud(null); setError("");setErrorSeleccion(""); }}
+              onChange={(e) => { setCarpetaId(null); setSeleccion(e.target.value); setAnalisis(null); setSimilitud(null); setError("");setErrorSeleccion(""); }}
               disabled={analizando || postulaciones.length === 0}
             >
               {postulaciones.length === 0 && <option value="">No hay postulaciones registradas</option>}
@@ -287,11 +290,14 @@ export default function EvaluacionCvPage() {
             </div>
             )}
             {postulacion && (
-              <div className="mb-3">
-                <p className="mb-1"><strong>Postulante:</strong> {postulante?.nombre || "No disponible"}</p>
-                <p className="mb-1"><strong>Oferta:</strong> {oferta?.titulo || "No disponible"}</p>
-                <p className="mb-1"><strong>Estado:</strong> {postulacion.estado || "No disponible"}</p>
-                <p className="small text-secondary mb-0">ID de postulación: {seleccion}</p>
+              <div className="border rounded p-3 my-3 d-flex flex-wrap align-items-start gap-3">
+                <ul className="mb-0 ps-3 d-flex flex-column gap-2" style={{flex:"1 1 240px",minWidth:0,listStyleType:"disc"}}>
+                  <li><strong>Postulante:</strong> {postulante?.nombre || "No disponible"}</li>
+                  <li><strong>Oferta:</strong> {oferta?.titulo || "No disponible"}</li>
+                  <li><strong>Estado:</strong> {postulacion.estado || "No disponible"}</li>
+                  <li className="small text-break"><strong>ID de postulación:</strong> {seleccion}</li>
+                </ul>
+                {["ADMIN", "EVALUADOR"].includes(leerSesionApi()?.rolApi) && <button type="button" className="btn btn-outline-primary btn-sm ms-auto" onClick={()=>setCarpetaId(seleccion)} aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="me-2"><path d="M3 7V5h7l2 3h9v12H3z"/></svg>Ver carpeta privada</button>}
               </div>
             )}
             <div className="d-grid gap-2">
@@ -304,6 +310,7 @@ export default function EvaluacionCvPage() {
             </div>
           </>
         )}
+        {postulacion && carpetaId === seleccion && ["ADMIN", "EVALUADOR"].includes(leerSesionApi()?.rolApi) && createPortal(<CarpetaModal onClose={()=>setCarpetaId(null)} titulo={oferta?.titulo}><CarpetaPrivada key={seleccion} id={seleccion} abrirInicialmente /></CarpetaModal>, document.body)}
         {error && <div className="alert alert-danger mt-3 mb-0" role="alert">{error}</div>}
       </div>
 
@@ -360,3 +367,17 @@ export default function EvaluacionCvPage() {
   );
 }
 
+
+function CarpetaModal({ onClose, titulo, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => { if (dialog.open) dialog.close(); };
+  }, []);
+  return <dialog ref={ref} aria-label="Carpeta privada" onCancel={e => { e.preventDefault(); onClose(); }} style={{width:"min(900px, 94vw)",maxHeight:"90vh",border:"1px solid #adb5bd",borderRadius:12,padding:0,boxShadow:"0 20px 70px #0004"}}>
+    <style>{`dialog::backdrop { background: rgba(20,32,42,.55); }`}</style>
+    <header className="d-flex justify-content-between align-items-center gap-3 border-bottom p-3"><div><strong>Carpeta privada</strong><div className="small text-secondary">{titulo}</div></div><button type="button" className="btn-close" aria-label="Cerrar carpeta" onClick={onClose}/></header>
+    <div className="p-3">{children}</div>
+  </dialog>;
+}

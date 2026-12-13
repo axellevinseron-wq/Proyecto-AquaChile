@@ -12,10 +12,10 @@ export const LIMITES = {
 // colorBarra: color de la barra superior ("" = degradado azul por defecto)
 export const OPCIONES_INICIALES = { oscuro: false, fondo: "ninguno", letra: 100, sistema: 100, colorBarra: "", relojEstilo: "digital", relojFormato: "24" };
 
-export const COLOR_BARRA_BASE = "#3176d1";
+export const COLOR_BARRA_BASE = "#243441";
 export const COLORES_BARRA = [
   { valor: "#3176d1", nombre: "Azul" },
-  { valor: "#153e6d", nombre: "Azul marino" },
+  { valor: "#243441", nombre: "Azul marino" },
   { valor: "#0f766e", nombre: "Verde azulado" },
   { valor: "#7c3aed", nombre: "Violeta" },
   { valor: "#b91c1c", nombre: "Rojo" },
@@ -45,12 +45,15 @@ function limitar(valor, { min, max }, porDefecto) {
   return Number.isFinite(numero) ? Math.min(max, Math.max(min, numero)) : porDefecto;
 }
 
-function leer() {
+function leer(clave) {
+  if (!clave) return OPCIONES_INICIALES;
   try {
-    const guardadas = JSON.parse(localStorage.getItem(CLAVE));
+    const guardadas = JSON.parse(localStorage.getItem(clave));
     if (guardadas && typeof guardadas === "object") {
       return {
         ...OPCIONES_INICIALES,
+        oscuro: guardadas.oscuro === true,
+        fondo: ["ninguno", "puente", "fuentes", "ciudad", "volcan"].includes(guardadas.fondo) ? guardadas.fondo : "ninguno",
         letra: limitar(guardadas.letra, LIMITES.letra, 100),
         sistema: limitar(guardadas.sistema, LIMITES.sistema, 100),
         colorBarra: colorValido(guardadas.colorBarra),
@@ -64,13 +67,28 @@ function leer() {
   return OPCIONES_INICIALES;
 }
 
-export function useOpciones() {
-  const [opciones, setOpciones] = useState(leer);
+export function useOpciones(correo) {
+  const cuenta = typeof correo === "string" ? correo.trim().toLowerCase() : "";
+  const clave = cuenta ? `${CLAVE}:usuario:${encodeURIComponent(cuenta)}` : null;
+  const [estado, setEstado] = useState(() => ({ clave, opciones: leer(clave) }));
+  // Ajuste durante el render: nunca persistir opciones de la cuenta anterior.
+  const opciones = estado.clave === clave ? estado.opciones : leer(clave);
+  if (estado.clave !== clave) setEstado({ clave, opciones });
+
+  function setOpciones(cambio) {
+    if (!clave) return;
+    setEstado(actual => ({
+      clave,
+      opciones: typeof cambio === "function"
+        ? cambio(actual.clave === clave ? actual.opciones : leer(clave))
+        : cambio,
+    }));
+  }
 
   useEffect(() => {
     try {
      
-      localStorage.setItem(CLAVE, JSON.stringify({ letra: opciones.letra, sistema: opciones.sistema, colorBarra: opciones.colorBarra, relojEstilo: opciones.relojEstilo, relojFormato: opciones.relojFormato }));
+      if (clave) localStorage.setItem(clave, JSON.stringify(opciones));
     } catch {
       // Si el almacenamiento local no está disponible, se mantienen los valores en memoria.
     }
@@ -83,7 +101,7 @@ export function useOpciones() {
     } else {
       document.documentElement.style.removeProperty("--color-sistema");
     }
-  }, [opciones]);
+  }, [clave, opciones]);
 
   return [opciones, setOpciones];
 }

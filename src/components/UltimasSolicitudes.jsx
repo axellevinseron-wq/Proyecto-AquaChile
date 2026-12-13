@@ -39,9 +39,7 @@ function UltimasSolicitudes({ solicitudes }) {
           );
         })}
       </ul>
-      <p className="text-secondary small mb-0 mt-2">
-        La barra muestra el avance: pendiente, en proceso y finalizada.
-      </p>
+      <p className="text-secondary small mb-0 mt-2 ac-redundant-copy">La barra muestra el avance: pendiente, en proceso y finalizada.</p>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { registrarOperacion } from "./actividadLocal";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:8080";
 
@@ -118,6 +119,7 @@ export async function apiFetch(ruta, opciones = {}) {
     throw error;
   }
 
+  registrarOperacion(sesion, ruta, String(opciones.method || "GET").toUpperCase());
   if (respuesta.status === 204) {
     return null;
   }

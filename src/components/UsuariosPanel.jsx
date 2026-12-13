@@ -116,10 +116,8 @@ export default function UsuariosPanel() {
     <section aria-labelledby="titulo-usuarios">
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
         <div>
-          <h1 id="titulo-usuarios" className="h4 mb-1">Usuarios y permisos</h1>
-          <p className="text-secondary small mb-0">
-            Cuentas reales de PostgreSQL. Los permisos se aplican según el rol del backend.
-          </p>
+          <h1 id="titulo-usuarios" className="h4 mb-1 ac-page-heading">Usuarios y permisos</h1>
+          <p className="text-secondary small mb-0 ac-redundant-copy">Cuentas reales de PostgreSQL. Los permisos se aplican según el rol del backend.</p>
         </div>
         <button type="button" className="btn btn-outline-secondary btn-sm"
           onClick={cargar} disabled={cargando}>Actualizar lista</button>
@@ -142,8 +140,8 @@ export default function UsuariosPanel() {
                 <button key={u.id} type="button"
                   className={`list-group-item list-group-item-action text-start ${seleccionadoId === u.id ? "active" : ""}`}
                   style={seleccionadoId === u.id ? {
-                    backgroundColor: "var(--color-sistema, #0d6efd)",
-                    borderColor: "var(--color-sistema, #0d6efd)",
+                    backgroundColor: "var(--color-sistema, #243441)",
+                    borderColor: "var(--color-sistema, #243441)",
                     color: "#fff",
                   } : undefined}
                   onClick={() => elegir(u)}>

@@ -179,6 +179,10 @@ public class SecurityConfig {
                                 "EVALUADOR"
                         )
 
+                        // Los documentos psicolaborales son de acceso restringido.
+                        .requestMatchers("/api/postulaciones/*/carpeta", "/api/postulaciones/*/carpeta/**")
+                        .hasAnyRole("ADMIN", "EVALUADOR")
+
                         // Postulantes, postulaciones, archivos,
                         // IA e indicadores
                         .requestMatchers(

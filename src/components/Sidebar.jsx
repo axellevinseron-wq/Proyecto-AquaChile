@@ -13,6 +13,7 @@ const ENLACES = [
 
 function Sidebar({ sesion, onNavegar, onCerrarSesion, onVerPerfil }) {
   const [panelAbierto, setPanelAbierto] = useState(true);
+  const [adminAbierto, setAdminAbierto] = useState(true);
   const [pendientes, setPendientes] = useState(0);
   const { pathname } = useLocation();
   useDatosAcceso();
@@ -99,7 +100,7 @@ function Sidebar({ sesion, onNavegar, onCerrarSesion, onVerPerfil }) {
         <li>
           <button
             type="button"
-            className="sidebar-link"
+            className="sidebar-link sidebar-grupo"
             onClick={() => setPanelAbierto((abierto) => !abierto)}
             aria-expanded={panelAbierto}
           >
@@ -123,7 +124,7 @@ function Sidebar({ sesion, onNavegar, onCerrarSesion, onVerPerfil }) {
                     }
                     onClick={onNavegar}
                   >
-                    <Icon nombre="circle" size={10} />
+                    <Icon nombre={({indicadores:"ac-chart",candidatos:"usuarios","evaluacion-cv":"ac-ai"})[enlace.id] || "circle"} size={15} />
                     {enlace.texto}
                   </NavLink>
                 </li>
@@ -134,8 +135,14 @@ function Sidebar({ sesion, onNavegar, onCerrarSesion, onVerPerfil }) {
 
         {esAdmin && (
           <>
-            <li className="sidebar-titulo sidebar-titulo--lista">Administración</li>
-            <li><NavLink to="/ofertas" className={({isActive}) => `sidebar-link ${isActive ? "activo" : ""}`} onClick={onNavegar}>Ofertas laborales</NavLink></li>
+            <li>
+              <button type="button" className="sidebar-link sidebar-grupo" onClick={() => setAdminAbierto(v => !v)} aria-expanded={adminAbierto}>
+                <Icon nombre="escudo" size={15} />
+                <span className="flex-grow-1 text-start">Administración</span>
+                <Icon nombre="chevron" size={14} className={`sidebar-link__flecha ${adminAbierto ? "abierta" : ""}`} />
+              </button>
+              {adminAbierto && <ul className="sidebar-submenu sidebar-admin">
+            <li><NavLink to="/ofertas" className={({isActive}) => `sidebar-link ${isActive ? "activo" : ""}`} onClick={onNavegar}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 13h18"/></svg><span className="flex-grow-1 text-start">Ofertas laborales</span></NavLink></li>
             <li>
               <NavLink
                 to="/cuentas"
@@ -161,10 +168,15 @@ function Sidebar({ sesion, onNavegar, onCerrarSesion, onVerPerfil }) {
                 <span className="flex-grow-1 text-start">Usuarios y permisos</span>
               </NavLink>
             </li>
+              </ul>}
+            </li>
           </>
         )}
 
-        <li>
+
+      </ul>
+
+      <div className="sidebar-pie">
           <NavLink
             to="/opciones"
             className={({ isActive }) => `sidebar-link ${isActive ? "activo" : ""}`}
@@ -173,10 +185,7 @@ function Sidebar({ sesion, onNavegar, onCerrarSesion, onVerPerfil }) {
             <Icon nombre="opciones" size={15} />
             <span className="flex-grow-1 text-start">Opciones</span>
           </NavLink>
-        </li>
-      </ul>
 
-      <div className="sidebar-pie">
         <button type="button" className="sidebar-link" onClick={onCerrarSesion}>
           <Icon nombre="salir" size={15} />
           <span className="flex-grow-1 text-start">Cerrar sesión</span>

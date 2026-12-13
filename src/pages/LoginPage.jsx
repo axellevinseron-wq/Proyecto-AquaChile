@@ -1,3 +1,4 @@
+import logoCorporativo from '../assets/logo-aquachile.png';
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
@@ -169,7 +170,7 @@ function LoginPage({ onLogin }) {
         >
 
 
-          <h1 className="login-titulo">
+          <img className="login-logo-ac" src={logoCorporativo} alt="AquaChile" /><h1 className="login-titulo">
             Iniciar sesión
           </h1>
 

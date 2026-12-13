@@ -24,6 +24,9 @@ import java.util.*;
 @RestController
 @RequestMapping("/api/publico/postulaciones")
 public class PostulacionPublicaController {
+ @org.springframework.beans.factory.annotation.Autowired(required=false)
+ private cl.aquachile.backend.notificacion.service.ResendService resend;
+
 
     // Tamaño máximo permitido para el CV: 5 MB
     private static final long MAX_CV_BYTES = 5_000_000;
@@ -406,69 +409,12 @@ public class PostulacionPublicaController {
                 + extension;
 
 
-        Path destino =
-                root
-                    .resolve(rutaRelativa)
-                    .normalize();
-
-
-        /*
-         * Comprobacion adicional de seguridad.
-         *
-         * El archivo debe quedar dentro de
-         * la carpeta uploads.
-         */
-
-        if (!destino.startsWith(root)) {
-
-            throw new ResponseStatusException(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                "No se pudo preparar la ruta privada del CV"
-            );
-        }
-
-
-        /*
-         * =========================================
-         * 14. GUARDAR CV EN DISCO
-         * =========================================
-         */
-
+        byte[] contenidoCv;
         try {
-
-            Files.createDirectories(
-                destino.getParent()
-            );
-
-
-            try (
-                var stream =
-                    cv.getInputStream()
-            ) {
-
-                Files.copy(
-                    stream,
-                    destino
-                );
-            }
-
-
+            contenidoCv = cv.getBytes();
         } catch (IOException ex) {
-
-            throw new ResponseStatusException(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                "No se pudo almacenar el CV"
-            );
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo leer el CV");
         }
-
-
-        /*
-         * =========================================
-         * 15. GUARDAR EN POSTGRESQL
-         * =========================================
-         */
-
-        try {
 
             /*
              * Crear postulante
@@ -529,34 +475,12 @@ public class PostulacionPublicaController {
                         archivoId,
                         postulacionId,
                         nombreArchivo,
-                        rutaRelativa
+                        rutaRelativa, contenidoCv
                     );
 
             adjuntos.save(
                 adjunto
             );
-
-
-        } catch (RuntimeException ex) {
-
-            /*
-             * Si falla PostgreSQL después de
-             * guardar físicamente el CV,
-             * eliminamos el archivo.
-             */
-
-            try {
-
-                Files.deleteIfExists(
-                    destino
-                );
-
-            } catch (IOException ignored) {
-            }
-
-
-            throw ex;
-        }
 
 
         /*
@@ -565,6 +489,7 @@ public class PostulacionPublicaController {
          * =========================================
          */
 
+        if (resend != null) resend.postulacion(postulacionId, correoLimpio);
         return ResponseEntity
                 .status(
                     HttpStatus.CREATED

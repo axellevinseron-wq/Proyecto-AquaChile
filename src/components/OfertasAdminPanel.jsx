@@ -1240,15 +1240,13 @@ function OfertasAdminPanel() {
         <div>
 
           <h1
-            className="h3 mb-1"
+            className="h3 mb-1 ac-page-heading"
             id="titulo-admin-ofertas"
           >
             Ofertas de trabajo
           </h1>
 
-          <p className="text-secondary mb-0">
-            Crea, publica, despublica y cierra oportunidades laborales.
-          </p>
+          <p className="text-secondary mb-0 ac-redundant-copy">Crea, publica, despublica y cierra oportunidades laborales.</p>
 
         </div>
 
@@ -1907,7 +1905,7 @@ function OfertasAdminPanel() {
 
         <div className="card card-body caja caja--azul">
 
-          <div className="table-responsive">
+          <div className="table-responsive ac-table-scroll ac-ofertas-table" tabIndex={0} aria-label="Tabla de ofertas laborales">
 
             <table className="table table-hover align-middle mb-0">
 

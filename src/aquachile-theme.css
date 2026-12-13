@@ -1,0 +1,172 @@
+/* AquaChile - identidad visual */
+:root, [data-bs-theme=light] { --bs-primary:#243441; --bs-primary-rgb:36,52,65; --bs-link-color:#344f5d; --bs-link-color-rgb:52,79,93; --bs-link-hover-color:#243441; --bs-link-hover-color-rgb:36,52,65; --bs-primary-text-emphasis:#243441; --bs-primary-bg-subtle:#e2e9ec; --bs-primary-border-subtle:#b6c5cc; }
+[data-bs-theme=dark] { --bs-primary:#243441; --bs-primary-rgb:36,52,65; --bs-link-color:#b6cbd5; --bs-link-color-rgb:182,203,213; --bs-link-hover-color:#e2e9ec; --bs-link-hover-color-rgb:226,233,236; }
+.btn-primary { --bs-btn-bg:#243441; --bs-btn-border-color:#243441; --bs-btn-hover-bg:#344f5d; --bs-btn-hover-border-color:#344f5d; --bs-btn-active-bg:#192a34; --bs-btn-active-border-color:#192a34; --bs-btn-disabled-bg:#243441; --bs-btn-disabled-border-color:#243441; --bs-btn-focus-shadow-rgb:52,79,93; }
+.btn-outline-primary { --bs-btn-color:#344f5d; --bs-btn-border-color:#344f5d; --bs-btn-hover-bg:#243441; --bs-btn-hover-border-color:#243441; --bs-btn-active-bg:#243441; --bs-btn-active-border-color:#243441; --bs-btn-disabled-color:#344f5d; --bs-btn-disabled-border-color:#344f5d; --bs-btn-focus-shadow-rgb:52,79,93; }
+[data-bs-theme=dark] .btn-outline-primary { --bs-btn-color:#b6cbd5; --bs-btn-border-color:#b6cbd5; }
+.form-control:focus,.form-select:focus {border-color:#78909c;box-shadow:0 0 0 .2rem rgba(52,79,93,.2);}
+.form-check-input:checked,.nav-pills .nav-link.active,.page-item.active .page-link {background-color:#243441;border-color:#243441;}
+.ac-interview {margin-top:12px!important;}
+.ac-interview-form {display:flex;flex-wrap:wrap;gap:12px;background:var(--bs-body-bg);}
+.ac-interview-form .form-label {margin:0;flex:1 1 130px;}
+.ac-interview-form .form-label:nth-of-type(3),.ac-interview-form [role=alert] {flex-basis:100%;}
+.ac-interview-actions,.ac-interview-links {display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%;}
+.ac-interview-links {justify-content:flex-end;}
+.ac-interview-links strong {color:var(--bs-success-text-emphasis);}
+.ac-interview .ac-meet {background:#087f5b;color:white;border:1px solid #087f5b;}
+.ac-interview .ac-calendar {background:#1967d2;color:white;border:1px solid #1967d2;}
+.ac-interview .ac-meet:hover,.ac-interview .ac-calendar:hover {filter:brightness(.88);color:white;}
+tr.ac-muted > td {--bs-table-bg:#e2e7ea;--bs-table-bg-state:#e2e7ea;background-color:#e2e7ea!important;}
+[data-bs-theme=dark] tr.ac-muted > td {--bs-table-bg:#1c252c;--bs-table-bg-state:#1c252c;background-color:#1c252c!important;}
+tr.ac-selected > td {--bs-table-bg-state:transparent;}
+
+/* AquaChile - refinamiento visual 2 */
+.login-page, .pub-cuerpo { background: radial-gradient(ellipse at 18% 42%, #52616a 0%, transparent 48%), radial-gradient(ellipse at 85% 80%, #34434b 0%, transparent 45%), #243441; }
+.login-hero { background: linear-gradient(to top, rgba(25,42,52,.94), rgba(36,52,65,.12) 65%), url("./assets/fondo-aquachile.png") center / cover no-repeat; background-blend-mode: normal, luminosity; background-color: #777; }
+.empleos { background: #f4f6f7; }
+.empleos__hero { background: linear-gradient(90deg, rgba(25,42,52,.96), rgba(36,52,65,.80) 58%, rgba(36,52,65,.30)), url("./assets/fondo-aquachile.png") right 42% / cover no-repeat; background-color:#777; background-blend-mode:normal, luminosity; box-shadow:0 18px 40px rgba(25,42,52,.14); }
+.empleos__detalle-cabecera { background-color:#243441; background-blend-mode: luminosity; }
+.main-header { background: linear-gradient(90deg,#344f5d,#192a34); }
+.main-header .topbar-toggle { background:#192a34; border-right:1px solid #52616a; }
+.main-header .topbar-toggle:hover, .main-header .topbar-toggle:focus-visible { background:#344f5d; }
+.main-sidebar { --alt-sidebar-bg:#243441; --alt-sidebar-oscuro:#192a34; --alt-sidebar-texto:#edf1f3; --alt-sidebar-titulo:#b7c5cc; --alt-sidebar-hover:#344f5d; --alt-sidebar-submenu:#1e303b; --alt-sidebar-sub-texto:#d0dbe0; --alt-sidebar-activo:#fff; --alt-sidebar-borde:#40535e; }
+.main-sidebar .user-panel__nombre {color:#fff;} .main-sidebar .user-panel__estado {color:#c5d0d5;} .main-sidebar .user-panel--boton:hover {background:#344f5d;} .main-sidebar .sidebar-link.activo {border-left-color:#b7c5cc;} .main-sidebar .sidebar-submenu .activo {background:#344f5d;}
+.small-box--celeste {background:#52616a !important;} .small-box--azul {background:#344f5d !important;}
+.topbar-marca {background:#243441; padding:0 12px; } .topbar-marca img {display:block;width:128px;max-width:100%;height:38px;object-fit:contain;}
+.empleos__logo {width:132px;height:48px;object-fit:contain;background:#243441;border-radius:5px;}
+.login-logo-ac {display:block;width:180px;max-width:100%;height:auto;border-radius:6px;margin:0 0 20px;}
+
+/* AquaChile - menu agrupado v3 */
+:root:not([data-bs-theme="dark"]) .main-sidebar { --alt-sidebar-bg:#fff; --alt-sidebar-oscuro:#f1f3f5; --alt-sidebar-texto:#3b4650; --alt-sidebar-titulo:#65737c; --alt-sidebar-hover:#e5eaed; --alt-sidebar-submenu:#f4f6f7; --alt-sidebar-sub-texto:#34434b; --alt-sidebar-activo:#243441; --alt-sidebar-borde:#dee2e6; }
+:root:not([data-bs-theme="dark"]) .main-sidebar .user-panel__nombre {color:#243441;}
+:root:not([data-bs-theme="dark"]) .main-sidebar .user-panel__estado {color:#52616a;}
+:root:not([data-bs-theme="dark"]) .main-sidebar .user-panel--boton:hover {background:#eef2f4;}
+:root:not([data-bs-theme="dark"]) .main-sidebar .sidebar-submenu .activo {background:#dce4e8;color:#243441;}
+.main-sidebar .sidebar-grupo {background:#243441;color:#fff;font-weight:600;}
+.main-sidebar .sidebar-grupo:hover,.main-sidebar .sidebar-grupo:focus-visible {background:#192a34;color:#fff;}
+.main-sidebar .sidebar-admin a.sidebar-link {padding:10px 15px 10px 28px;}
+.main-header .topbar-toggle {background:transparent;border-right:0;}
+.main-header .topbar-toggle:hover,.main-header .topbar-toggle:focus-visible {background:rgba(0,0,0,.12);}
+
+/* AquaChile - colores dinamicos v4 */
+:root .main-header { background: var(--color-sistema, linear-gradient(90deg,#344f5d,#192a34)); }
+:root .main-sidebar .sidebar-grupo { background: var(--color-sistema,#243441); color: #fff; }
+:root .main-sidebar .sidebar-grupo:hover,
+:root .main-sidebar .sidebar-grupo:focus-visible { background: var(--color-sistema,#243441); color:#fff; box-shadow: inset 0 0 0 100px rgba(0,0,0,.18); }
+:root:not([data-bs-theme="dark"]) .main-sidebar { --alt-sidebar-activo: var(--color-sistema,#243441); }
+:root:not([data-bs-theme="dark"]) .main-sidebar .sidebar-submenu .activo { color:var(--color-sistema,#243441); background:#e5eaed; }
+:root[data-bs-theme="dark"] .main-sidebar { --alt-sidebar-bg:#243441; --alt-sidebar-oscuro:#192a34; --alt-sidebar-texto:#edf1f3; --alt-sidebar-submenu:#1e303b; --alt-sidebar-sub-texto:#d0dbe0; --alt-sidebar-hover:#344f5d; --alt-sidebar-activo:#fff; }
+/* AquaChile - solicitudes en cajas v5 */
+:root .main-header {background:var(--color-sistema,linear-gradient(90deg,#344f5d,#192a34)) !important;}
+:root .main-sidebar .sidebar-grupo {background:var(--color-sistema,#243441) !important;color:#fff !important;}
+.ac-solicitudes-table {border-collapse:separate;border-spacing:0 10px;--ac-row-border:#aeb8be;--ac-cell-border:#c5cbd0;}
+.ac-solicitudes-table > tbody > tr > td {border-top:1px solid var(--ac-row-border);border-bottom:1px solid var(--ac-row-border);border-right:1px solid var(--ac-cell-border);padding:12px;}
+.ac-solicitudes-table > tbody > tr > td:first-child {border-left:1px solid var(--ac-row-border);border-radius:8px 0 0 8px;}
+.ac-solicitudes-table > tbody > tr > td:last-child {border-right:1px solid var(--ac-row-border);border-radius:0 8px 8px 0;}
+.ac-solicitudes-table .ac-observacion-box {background:var(--bs-body-bg,#fff);color:var(--bs-body-color,#243441);border:1px solid var(--ac-cell-border);border-radius:6px;padding:10px;min-height:42px;margin-bottom:8px;}
+.ac-solicitudes-table textarea {min-height:72px;border:1px solid var(--ac-cell-border);}
+.ac-solicitudes-table .ac-muted > td {box-shadow:none;}
+[data-bs-theme="dark"] .ac-solicitudes-table {--ac-row-border:#64727c;--ac-cell-border:#485660;}
+/* AquaChile - ajustes visuales v6 */
+:root .main-sidebar {--alt-sidebar-bg:#263743;--alt-sidebar-oscuro:#1e2d37;--alt-sidebar-texto:#f1f4f6;--alt-sidebar-titulo:#c0cdd4;--alt-sidebar-hover:#344f5d;--alt-sidebar-submenu:#2b3e4a;--alt-sidebar-sub-texto:#edf1f3;--alt-sidebar-activo:#fff;--alt-sidebar-borde:#42545f;background:#263743!important;color:#f1f4f6;}
+:root:not([data-bs-theme="dark"]) .main-sidebar {--alt-sidebar-bg:#263743;--alt-sidebar-oscuro:#1e2d37;--alt-sidebar-texto:#f1f4f6;--alt-sidebar-titulo:#c0cdd4;--alt-sidebar-hover:#344f5d;--alt-sidebar-submenu:#2b3e4a;--alt-sidebar-sub-texto:#edf1f3;--alt-sidebar-activo:#fff;--alt-sidebar-borde:#42545f;}
+:root .main-sidebar .sidebar-grupo {background:#1e2d37!important;color:#fff!important;}
+:root .main-sidebar .sidebar-grupo:hover {background:#344f5d!important;}
+:root .main-sidebar .user-panel__nombre,:root .main-sidebar .user-panel__estado {color:#edf1f3!important;}
+:root .main-sidebar .user-panel--boton:hover {background:#344f5d!important;}
+:root .main-sidebar .sidebar-link,:root .main-sidebar .sidebar-submenu a {color:#edf1f3!important;}
+:root .main-sidebar .sidebar-link.activo,:root .main-sidebar .sidebar-submenu .activo {background:#405866!important;color:#fff!important;}
+:root .main-sidebar .sidebar-link:hover,:root .main-sidebar .sidebar-submenu a:hover {background:#344f5d!important;}
+:root .main-sidebar .sidebar-titulo {color:#c0cdd4!important;}
+.ac-solicitudes-table {table-layout:fixed;min-width:1050px;width:100%;}
+.ac-solicitudes-table th:nth-child(1){width:13%;}
+.ac-solicitudes-table th:nth-child(2){width:20%;}
+.ac-solicitudes-table th:nth-child(3){width:10%;}
+.ac-solicitudes-table th:nth-child(4){width:11%;}
+.ac-solicitudes-table th:nth-child(5){width:15%;}
+.ac-solicitudes-table th:nth-child(6){width:31%;}
+.ac-solicitudes-table td {vertical-align:top!important;overflow-wrap:anywhere;transition:background-color .25s ease;}
+.ac-solicitudes-table td:nth-child(4){white-space:nowrap;}
+.ac-solicitudes-table td:nth-child(5) select {width:100%;min-width:0;}
+.ac-solicitudes-table .ac-observacion-box {min-height:36px;padding:8px 10px;}
+.ac-solicitudes-table .ac-interview-form {display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,110px);gap:10px;padding:12px!important;min-width:0;}
+.ac-solicitudes-table .ac-interview-form .form-label {min-width:0;}
+.ac-solicitudes-table .ac-interview-form input {min-width:0;width:100%;font-size:.9rem;}
+.ac-solicitudes-table .ac-interview-form .form-label:nth-of-type(3),.ac-solicitudes-table .ac-interview-form [role="alert"],.ac-solicitudes-table .ac-interview-actions,.ac-solicitudes-table .ac-interview-links {grid-column:1/-1;}
+.ac-solicitudes-table .ac-interview-links {justify-content:flex-end;gap:8px;}
+.ac-solicitudes-table .ac-interview-links strong {font-size:.85rem;}
+.ac-solicitudes-table .ac-edit-panel {padding:10px;border:1px solid var(--ac-cell-border);border-radius:8px;background:var(--bs-body-bg);}
+.ac-solicitudes-table .btn {transition:transform .16s ease,background-color .2s ease,box-shadow .2s ease;}
+.ac-solicitudes-table .btn:active {transform:scale(.97);}
+.ac-solicitudes-table .ac-expand {animation:ac-panel-open .32s cubic-bezier(.2,.75,.25,1) both;transform-origin:top;}
+@keyframes ac-panel-open {from{opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(-6px);}to{opacity:1;clip-path:inset(0);transform:translateY(0);}}
+@media (prefers-reduced-motion:reduce){.ac-solicitudes-table .ac-expand{animation:none;}.ac-solicitudes-table .btn,.ac-solicitudes-table td{transition:none;}}
+/* AquaChile - entrevista sin observaciones v8 */
+.ac-solicitudes-table td:has(.ac-interview-form) > .ac-observacion-box,
+.ac-solicitudes-table td:has(.ac-interview-form) > .ac-observacion-box + button,
+.ac-solicitudes-table td:has(.ac-interview-form) > .ac-edit-panel {display:none!important;}
+.ac-solicitudes-table td:has(.ac-interview-form) .ac-interview-form {margin-top:0!important;}
+.ac-solicitudes-table td:not(:has(.ac-interview-form)) > .ac-observacion-box {animation:ac-note-return-v8 350ms ease both;}
+@keyframes ac-note-return-v8 {from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
+@media(prefers-reduced-motion:reduce){.ac-solicitudes-table td:not(:has(.ac-interview-form)) > .ac-observacion-box {animation:none;}}
+/* AquaChile perfil y menu v9 */
+:root:not([data-bs-theme="dark"]) .main-sidebar {--alt-sidebar-bg:#fff;--alt-sidebar-oscuro:#f1f3f5;--alt-sidebar-texto:#34434b;--alt-sidebar-titulo:#65737c;--alt-sidebar-hover:#e5eaed;--alt-sidebar-submenu:#f4f6f7;--alt-sidebar-sub-texto:#34434b;--alt-sidebar-activo:#243441;--alt-sidebar-borde:#dee2e6;background:#fff!important;color:#34434b!important;}
+:root:not([data-bs-theme="dark"]) .main-sidebar .sidebar-link,:root:not([data-bs-theme="dark"]) .main-sidebar .sidebar-submenu a,:root:not([data-bs-theme="dark"]) .main-sidebar .user-panel__nombre,:root:not([data-bs-theme="dark"]) .main-sidebar .user-panel__estado {color:#243441!important;}
+:root:not([data-bs-theme="dark"]) .main-sidebar .sidebar-titulo {color:#65737c!important;}
+:root:not([data-bs-theme="dark"]) .main-sidebar .sidebar-link:hover,:root:not([data-bs-theme="dark"]) .main-sidebar .sidebar-submenu a:hover,:root:not([data-bs-theme="dark"]) .main-sidebar .user-panel--boton:hover {background:#e5eaed!important;}
+:root:not([data-bs-theme="dark"]) .main-sidebar .sidebar-link.activo,:root:not([data-bs-theme="dark"]) .main-sidebar .sidebar-submenu .activo {background:#dce4e8!important;color:#243441!important;}
+:root:not([data-bs-theme="dark"]) .main-sidebar .sidebar-grupo {background:#243441!important;color:#fff!important;}
+:root:not([data-bs-theme="dark"]) .main-sidebar .sidebar-grupo:hover {background:#192a34!important;color:#fff!important;}
+.ac-solicitudes-table > tbody > tr > td:nth-child(-n+5) {vertical-align:middle!important;text-align:center;}
+.ac-solicitudes-table thead th:nth-child(-n+5){text-align:center;}
+.ac-profile-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:16px;align-items:start;}
+.ac-profile-account{grid-row:1/3;min-width:0;}.ac-profile-permissions,.ac-profile-activity{min-width:0;}.ac-profile-account .perfil-datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;overflow-wrap:anywhere;}.ac-profile-activity{max-height:440px;overflow:auto;}.ac-profile-grid .caja{border-top-color:#243441!important;}
+@media(max-width:900px){.ac-profile-grid{grid-template-columns:1fr;grid-template-rows:auto;}.ac-profile-account{grid-row:auto;}}
+
+/* AquaChile tablas v10 */
+:root .main-header {background:var(--color-sistema,#243441)!important;}
+.ac-table-scroll {max-height:clamp(320px,62vh,720px);overflow:auto!important;overscroll-behavior:contain;border:1px solid var(--bs-border-color,#c5cbd0);border-radius:9px;padding:0 8px 8px;scrollbar-width:auto;scrollbar-color:#405b68 var(--bs-tertiary-bg,#edf0f2);scrollbar-gutter:stable;}
+.ac-table-scroll:focus-visible {outline:2px solid #405b68;outline-offset:2px;}
+.ac-table-scroll::-webkit-scrollbar {width:12px;height:12px;}
+.ac-table-scroll::-webkit-scrollbar-thumb {background:#405b68;border-radius:8px;border:2px solid var(--bs-tertiary-bg,#edf0f2);}
+.ac-table-scroll table {margin-bottom:0;}
+.ac-table-scroll thead th {position:sticky;top:0;z-index:3;background:var(--bs-body-bg,#fff)!important;box-shadow:0 1px 0 var(--bs-border-color,#c5cbd0);text-align:center;vertical-align:middle;}
+.ac-candidatos-table {border-collapse:separate;border-spacing:0 10px;min-width:650px;--ac-row-border:#aeb8be;--ac-cell-border:#c5cbd0;}
+.ac-candidatos-table tbody td {padding:16px 12px;text-align:center;vertical-align:middle;border-top:1px solid var(--ac-row-border);border-bottom:1px solid var(--ac-row-border);border-right:1px solid var(--ac-cell-border);overflow-wrap:anywhere;}
+.ac-candidatos-table tbody td:first-child {border-left:1px solid var(--ac-row-border);border-radius:8px 0 0 8px;}
+.ac-candidatos-table tbody td:last-child {border-radius:0 8px 8px 0;}
+[data-bs-theme="dark"] .ac-candidatos-table {--ac-row-border:#64727c;--ac-cell-border:#485660;}
+/* AquaChile refinamiento v11 */
+.ac-page-heading {position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;border:0!important;}
+.ac-redundant-copy {display:none!important;}
+.ac-ofertas-table table {border-collapse:separate!important;border-spacing:0 10px!important;min-width:900px;}
+.ac-ofertas-table tbody td {padding:16px 12px!important;text-align:center;vertical-align:middle!important;border:0!important;border-top:1px solid #b8c2c8!important;border-bottom:1px solid #b8c2c8!important;border-right:1px solid #d0d6da!important;}
+.ac-ofertas-table tbody td:first-child {border-left:1px solid #b8c2c8!important;border-radius:8px 0 0 8px;}
+.ac-ofertas-table tbody td:last-child {border-radius:0 8px 8px 0;}
+.ac-ofertas-table .badge {font-weight:600;padding:.45em .75em;}
+.ac-ofertas-table .text-bg-success {background:#e3eee7!important;color:#315c45!important;}
+.ac-ofertas-table .text-bg-warning {background:#f1ebdd!important;color:#786338!important;}
+.ac-ofertas-table .text-bg-danger {background:#f1e3e3!important;color:#8b4949!important;}
+.ac-ofertas-table .text-bg-secondary {background:#e8ebee!important;color:#52606b!important;}
+.small-box.small-box--celeste {background:#e8edf0!important;color:#354650!important;}
+.small-box.small-box--amarillo {background:#f1ebdd!important;color:#786338!important;}
+.small-box.small-box--azul {background:#dfe8ed!important;color:#304e60!important;}
+.small-box.small-box--verde {background:#e3eee7!important;color:#315c45!important;}
+.small-box[class*="small-box--"] p {color:inherit!important;}
+.barra--amarillo {background:#b29a66!important;}
+.barra--azul {background:#587483!important;}
+.barra--verde {background:#668e78!important;}
+.grafico__barra {background:#b29a66!important;}
+[data-bs-theme="dark"] .ac-ofertas-table tbody td {border-color:#53616b!important;}
+/* AquaChile acceso y ubicacion v12 */
+.main-header .ac-topbar-section { align-self:center; margin-inline:12px; font-family:"Courier New",monospace; font-size:.875rem; font-weight:400; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:calc(50% - 160px); min-width:0; }
+@media(max-width:900px){.main-header .ac-topbar-section{font-size:.75rem;max-width:calc(50% - 125px);margin-inline:6px;}}
+@media(max-width:580px){.main-header .ac-topbar-section{max-width:calc(100% - 145px);}.main-header:has(.ac-topbar-section) .topbar-fechahora{display:none;}}
+.ac-access-panel > .card > .d-flex:first-child {justify-content:flex-end!important;margin-bottom:12px;}
+.ac-access-panel .list-group-item {transition:background-color .2s ease,color .2s ease; border-color:var(--bs-border-color);}
+.ac-access-panel .list-group-item.active {background:#e3eaee!important;color:#243441!important;border-color:#c5d0d7!important;box-shadow:inset 3px 0 #405b68;}
+.ac-access-panel .badge.text-bg-warning {background:#f1ebdd!important;color:#786338!important;}
+.ac-access-panel .badge.text-bg-success {background:#e3eee7!important;color:#315c45!important;}
+.ac-access-panel .badge.text-bg-danger {background:#f1e3e3!important;color:#8b4949!important;}
+.ac-access-panel .badge.text-bg-secondary {background:#e8ebee!important;color:#52606b!important;}
+[data-bs-theme="dark"] .ac-access-panel .list-group-item.active {background:#344957!important;color:#f1f5f7!important;border-color:#526674!important;}

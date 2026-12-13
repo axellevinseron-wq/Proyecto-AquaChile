@@ -74,7 +74,7 @@ public class CvPostulacionController {
 
         var existente = adjuntos.findByPostulacionId(id);
 
-        if (existente.isPresent()) {
+        if (existente.isPresent() || adjuntos.existsById(archivoId)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "La postulacion ya tiene un CV asociado"
@@ -85,7 +85,7 @@ public class CvPostulacionController {
                 archivoId,
                 id,
                 archivo.getFileName().toString(),
-                archivo.getFileName().toString()
+                archivo.getFileName().toString(), leerArchivo(archivo)
         );
 
         adjuntos.save(cv);
@@ -95,6 +95,11 @@ public class CvPostulacionController {
                 "postulacionId", id,
                 "archivoId", archivoId
         );
+    }
+
+    private byte[] leerArchivo(Path archivo) {
+        try { return Files.readAllBytes(archivo); }
+        catch (IOException ex) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "CV no disponible"); }
     }
 
     @GetMapping("/{id}/cv")
@@ -122,7 +127,8 @@ public class CvPostulacionController {
                             HttpHeaders.CONTENT_DISPOSITION,
                             "attachment; filename=\"cv-" + cv.id() + "\""
                     )
-                    .body(Files.readAllBytes(path));
+                    .cacheControl(org.springframework.http.CacheControl.noStore())
+                    .body(cv.tieneContenido() ? cv.contenido() : Files.readAllBytes(path));
 
         } catch (IOException ex) {
             throw new ResponseStatusException(

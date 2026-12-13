@@ -32,7 +32,7 @@ public class CvSimilitudController {
     public Map<String, Object> comprobar(@PathVariable UUID id) {
         var objetivo = repositorio.findByPostulacionId(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "La postulacion no tiene CV asociado"));
-        byte[] original = leer(objetivo.rutaRelativa());
+        byte[] original = objetivo.tieneContenido() ? objetivo.contenido() : leer(objetivo.rutaRelativa());
         String huella = sha256(original);
         Set<String> palabras = tokens(original, objetivo.rutaRelativa());
         List<Map<String, Object>> coincidencias = new ArrayList<>();
@@ -44,7 +44,7 @@ public class CvSimilitudController {
             if (revisados >= 200) { omitidos++; continue; }
             revisados++;
             try {
-                byte[] bytes = leer(otro.rutaRelativa());
+                byte[] bytes = otro.tieneContenido() ? otro.contenido() : leer(otro.rutaRelativa());
                 boolean identico = huella.equals(sha256(bytes));
                 double similitud = identico ? 100 : porcentaje(palabras, tokens(bytes, otro.rutaRelativa()));
                 if (identico || similitud >= 70) {

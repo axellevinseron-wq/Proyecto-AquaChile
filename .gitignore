@@ -1,20 +1,38 @@
-**/target/
-**/node_modules/
-**/dist/
-**/coverage/
-**/.idea/
-**/.env
-**/.env.*
+# Dependencias
+node_modules/
+
+# Compilaciones
+target/
+dist/
+
+# Cobertura
+coverage/
+
+# IDE
+.idea/
+*.iml
+
+# Variables de entorno
+.env
+.env.*
 !.env.example
-**/uploads/
+
+# Archivos privados
+uploads/
+credentials.json
+client_secret*.json
+token.json
+*.pem
+*.key
+*.p12
+*.jks
+
+# Vercel
+.vercel/
+
+# Registros
 *.log
-**/target/
-**/node_modules/
-**/dist/
-**/coverage/
-**/.idea/
-**/.env
-**/.env.*
-!.env.example
-**/uploads/
-*.log
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
