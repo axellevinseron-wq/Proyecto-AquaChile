@@ -1,12 +1,12 @@
 :root {
   --alt-header: 50px;
   --alt-sidebar: 230px;
-  --alt-azul: #3c8dbc;
-  --alt-azul-oscuro: #367fa9;
-  --degradado-50: #4296fd;
-  --degradado-67: #3176d1;
-  --degradado-83: #235a9e;
-  --degradado-100: #153e6d;
+  --alt-azul: #344f5d;
+  --alt-azul-oscuro: #2b414e;
+  --degradado-50: #506b78;
+  --degradado-67: #405b68;
+  --degradado-83: #344f5d;
+  --degradado-100: #243441;
 
   /* Tema claro (por defecto): página y menú lateral blancos */
   --alt-sidebar-bg: #ffffff;
@@ -16,7 +16,7 @@
   --alt-sidebar-hover: #eef2f6;
   --alt-sidebar-submenu: #f6f8fa;
   --alt-sidebar-sub-texto: #5d6b76;
-  --alt-sidebar-activo: #153e6d;
+  --alt-sidebar-activo: #243441;
   --alt-sidebar-borde: #dee2e6;
   --caja-bg: #ffffff;
   --velo-fondo: transparent; /* tema claro: la foto se ve completa, sin velo */
@@ -393,7 +393,7 @@ a.sidebar-link {
   font-size: 0.9375rem;
 }
 
-.small-box--azul { background: #0073b7; }
+.small-box--azul { background: #344f5d; }
 .small-box--celeste { background: #00c0ef; }
 .small-box--amarillo { background: #f39c12; }
 .small-box--verde { background: #00a65a; }
@@ -424,11 +424,11 @@ a.sidebar-link {
   padding: 32px 20px;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse 26% 38% at 66% 14%, #040d20 0, transparent 72%),
+    radial-gradient(ellipse 26% 38% at 66% 14%, #14232c 0, transparent 72%),
     radial-gradient(ellipse 16% 60% at 52% 52%, rgba(176, 190, 204, 0.55) 0, transparent 72%),
     radial-gradient(ellipse 50% 40% at 14% 42%, rgba(70, 118, 168, 0.85) 0, transparent 75%),
     radial-gradient(ellipse 38% 38% at 88% 88%, rgba(34, 82, 138, 0.9) 0, transparent 75%),
-    linear-gradient(135deg, #0a2347 0%, #0c2c58 55%, #071b38 100%);
+    linear-gradient(135deg, #243441 0%, #243441 55%, #192a34 100%);
 }
 
 .login-shell {
@@ -448,7 +448,7 @@ a.sidebar-link {
   justify-content: center;
   padding: 40px 36px;
   background: #fff;
-  color: #1b2a4a;
+  color: #243441;
 }
 
 .login-titulo {
@@ -566,7 +566,7 @@ a.sidebar-link {
 
 .login-boton:hover,
 .login-boton:focus-visible {
-  background: #0f2f54;
+  background: #243441;
   outline: 2px solid var(--degradado-50);
   outline-offset: 2px;
 }
@@ -740,7 +740,7 @@ a.sidebar-link {
 }
 
 .barra--amarillo { background: #f39c12; }
-.barra--azul { background: #0073b7; }
+.barra--azul { background: #344f5d; }
 .barra--verde { background: #00a65a; }
 
 .barras__valor {
@@ -813,7 +813,7 @@ a.sidebar-link {
 .grafico__barra {
   width: 100%;
   border-radius: 3px 3px 0 0;
-  background: #0073b7;
+  background: #344f5d;
   transition: height 0.3s ease;
 }
 
@@ -1134,7 +1134,7 @@ a.sidebar-link {
   border-left: 5px solid #00a65a;
   border-radius: 8px;
   background: #fff;
-  color: #1b2a4a;
+  color: #243441;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
   font-size: 0.875rem;
   pointer-events: auto;
@@ -1229,9 +1229,9 @@ a.sidebar-link {
 
 /* ---------- Página pública de solicitudes ---------- */
 .pub-app {
-  --pub-morado: #153e6d;
-  --pub-morado-claro: #235a9e;
-  --pub-lila: #dbe9fb;
+  --pub-morado: #243441;
+  --pub-morado-claro: #344f5d;
+  --pub-lila: #e2e9ec;
   --pub-texto: #1f1f1f;
   display: flex;
   min-height: 100vh;
@@ -1280,7 +1280,7 @@ a.sidebar-link {
   padding: 0 0 0 22px;
   border: 0;
   background: transparent;
-  color: #dbe9fb;
+  color: #e2e9ec;
   white-space: nowrap;
   text-align: left;
 }
@@ -1420,25 +1420,25 @@ a.sidebar-link {
 
 .pub-boton:hover,
 .pub-boton:focus-visible {
-  background: #235a9e;
+  background: #344f5d;
   color: #fff;
 }
 
 .pub-alerta {
   margin-top: 0;
   padding: 14px 18px;
-  border: 1px solid #b6d4fe;
-  border-top: 2px solid #0a6cdc;
+  border: 1px solid #b6c5cc;
+  border-top: 2px solid #344f5d;
   border-radius: 0 0 10px 10px;
-  background: #cfe2ff;
-  color: #052c65;
+  background: #e2e9ec;
+  color: #243441;
 }
 
 .pub-alerta__enlace {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #052c65;
+  color: #243441;
   font-weight: 700;
   text-decoration: underline;
 }
@@ -1492,7 +1492,7 @@ a.sidebar-link {
 .pub-comentarios li {
   margin-bottom: 8px;
   padding: 8px 12px;
-  border-left: 3px solid var(--pub-morado-claro, #235a9e);
+  border-left: 3px solid var(--pub-morado-claro, #344f5d);
   background: rgba(127, 127, 127, 0.1);
   font-size: 0.875rem;
 }
@@ -1559,7 +1559,7 @@ a.sidebar-link {
 :root {
   --degradado-azul:
     radial-gradient(ellipse 70% 45% at 50% 100%, rgba(74, 135, 190, 0.85) 0, transparent 75%),
-    linear-gradient(180deg, #22427a 0%, #2b4f85 55%, #2f5b90 100%);
+    linear-gradient(180deg, #344f5d 0%, #405b68 55%, #506b78 100%);
 }
 
 .app-shell.con-degradado .content-wrapper {
@@ -1568,8 +1568,8 @@ a.sidebar-link {
 
 /* ---------- Portal público de empleos ---------- */
 .empleos {
-  --empleos-azul: #153e6d;
-  --empleos-azul-brillante: #4296fd;
+  --empleos-azul: #243441;
+  --empleos-azul-brillante: #506b78;
   --empleos-verde: #25866b;
   min-height: 100vh;
   color: #23333d;
@@ -1663,7 +1663,7 @@ a.sidebar-link {
 }
 
 .empleos__eyebrow {
-  color: #b8d7ff;
+  color: #b6c5cc;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -1774,8 +1774,8 @@ a.sidebar-link {
 
 .empleos__chip--operaciones {
   border-color: #b9d1eb;
-  color: #153e6d;
-  background: #edf5fc;
+  color: #243441;
+  background: #edf2f4;
 }
 
 .empleos__chip--mantencion {
@@ -1832,7 +1832,7 @@ a.sidebar-link {
 .empleos__contador {
   padding: 7px 11px;
   border-radius: 99px;
-  background: #e8f1fa;
+  background: #e2e9ec;
   white-space: nowrap;
 }
 
@@ -1892,7 +1892,7 @@ a.sidebar-link {
   place-items: center;
   border-radius: 10px;
   color: var(--empleos-azul);
-  background: #edf4fb;
+  background: #edf2f4;
 }
 
 .empleos__tarjeta h3 {
@@ -1925,7 +1925,7 @@ a.sidebar-link {
   border: 1px solid #d7e4f0;
   border-radius: 9px;
   color: var(--empleos-azul);
-  background: #edf4fb;
+  background: #edf2f4;
   font-size: 0.9rem;
   font-weight: 700;
   text-decoration: none;
@@ -1983,7 +1983,7 @@ a.sidebar-link {
 }
 
 .empleos__detalle-cabecera .empleos__area {
-  color: #b8d7ff;
+  color: #b6c5cc;
 }
 
 .empleos__chip--detalle {
@@ -2099,7 +2099,7 @@ a.sidebar-link {
 }
 
 .empleos__formulario button:hover {
-  background: #235a9e;
+  background: #344f5d;
 }
 
 .empleos__formulario button:focus-visible {
@@ -2122,8 +2122,8 @@ a.sidebar-link {
 .empleos__vacio {
   padding: 15px;
   border-radius: 8px;
-  color: #22517e;
-  background: #edf5fc;
+  color: #344f5d;
+  background: #edf2f4;
 }
 
 .empleos__exito {
@@ -2305,7 +2305,7 @@ a.sidebar-link {
   padding: 24px;
   background:
     radial-gradient(ellipse at 82% 18%, rgb(91 171 142 / 24%), transparent 34%),
-    linear-gradient(135deg, #123b50, #1d645c);
+    linear-gradient(135deg, #243441, #1d645c);
 }
 
 .invitacion-card {
@@ -2322,7 +2322,7 @@ a.sidebar-link {
   align-items: center;
   gap: 9px;
   margin-bottom: 30px;
-  color: #123b50;
+  color: #243441;
   font-weight: 700;
   text-decoration: none;
 }
@@ -2348,7 +2348,7 @@ a.sidebar-link {
 
 .invitacion-card h1 {
   margin-bottom: 10px;
-  color: #123b50;
+  color: #243441;
   font-size: clamp(1.65rem, 5vw, 2rem);
   font-weight: 750;
 }
@@ -2417,13 +2417,13 @@ a.sidebar-link {
 }
 
 .invitacion-boton--secundario {
-  color: #123b50;
+  color: #243441;
   background: #e9f1ee;
 }
 
 .invitacion-boton--secundario:hover,
 .invitacion-boton--secundario:focus-visible {
-  color: #123b50;
+  color: #243441;
   background: #dceae4;
 }
 
@@ -2748,7 +2748,7 @@ a.sidebar-link {
   cursor: pointer;
   font-weight: 600;
   font-size: 0.9rem;
-  color: #153e6d;
+  color: #243441;
 }
 
 .pub-ejemplos[open] summary {

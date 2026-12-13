@@ -127,6 +127,7 @@ public class CvPostulacionController {
                             HttpHeaders.CONTENT_DISPOSITION,
                             "attachment; filename=\"cv-" + cv.id() + "\""
                     )
+                    .cacheControl(org.springframework.http.CacheControl.noStore())
                     .body(cv.tieneContenido() ? cv.contenido() : Files.readAllBytes(path));
 
         } catch (IOException ex) {

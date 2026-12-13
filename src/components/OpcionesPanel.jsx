@@ -90,7 +90,7 @@ function OpcionesPanel({ opciones, onCambiar }) {
   return (
     <section aria-labelledby="titulo-opciones">
       <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
-        <h1 className="h3 mb-0" id="titulo-opciones">Opciones</h1>
+        <h1 className="h3 mb-0 ac-page-heading" id="titulo-opciones">Opciones</h1>
         <button
           type="button"
           className="btn btn-outline-secondary btn-sm"

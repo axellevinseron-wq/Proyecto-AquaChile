@@ -376,3 +376,21 @@ Proyecto-AquaChile/
 ---
 
 **Duoc UC · Desarrollo Fullstack II · Evaluación Parcial 3 · 2026**
+
+## EFT — entrega intermedia para integración del equipo
+
+En Candidatos, ADMIN puede abrir una carpeta por postulación, identificada por candidato y oferta. Se reutiliza la API de carpeta y se permite descargar CV, guardar informes PDF, anotaciones y transcripciones con consentimiento. Los documentos de carpeta están restringidos a ADMIN y EVALUADOR asignado; el CV conserva los permisos internos existentes. El analista conserva la evaluación de CV sin acceso a documentos psicolaborales de carpeta. Revisar la matriz completa de permisos al integrar jefatura y Kanban.
+
+### Integraciones y ejecución
+
+Las variables de `aquachile-backend/.env.example` son referencias, no se cargan automáticamente por Maven. Configurarlas en PowerShell o en Render, sin guardar valores privados en Git. Resend usa `RESEND_TEST_TO` como destinatario autorizado de demostración; revisar registros ACEPTADO/ERROR y entrega en el proveedor. Calendar usa OAuth con `calendar.events`, credenciales de prueba y `GOOGLE_TEST_INVITEES` (correos autorizados separados por coma). No compartir refresh tokens. El frontend usa `VITE_API_URL`; configurar CORS para su URL real. No ejecutar pruebas con destinatarios reales.
+
+Swagger: `/swagger-ui/index.html`; autorizar con JWT. Revisar GET/POST `/api/postulaciones/{id}/carpeta`, GET `/api/postulaciones/{id}/carpeta/{documentoId}`, GET `/api/postulaciones/{id}/cv` y GET/PUT `/api/solicitudes/{id}/entrevista`. Comprobar 403 sin rol autorizado, 404 para documento inexistente, 400 para PDF inválido o transcripción sin consentimiento. Verificar persistencia tras reiniciar backend. La carpeta es un contenedor lógico asociado a la postulación, no una carpeta pública de disco.
+
+### Seguridad y mantenimiento
+
+Mantener JWT y autorización en servidor. En una migración a Entra ID, validar issuer, audience, firma y expiración de tokens, mapear grupos corporativos a roles internos y aplicar permisos por recurso; no basta con validar el dominio del correo. La integración corporativa real requiere autorización. Migrar a almacenamiento privado con cifrado, control de acceso, retención y auditoría; usar HTTPS y secretos administrados. Respaldar PostgreSQL antes de cambios de esquema, probar restauración, revisar dependencias y vulnerabilidades periódicamente, rotar credenciales expuestas y revisar logs sin datos sensibles. No publicar CV reales. La actividad local del perfil no constituye auditoría persistente.
+
+### Pendiente antes de la entrega final
+
+Integrar Kanban, jefatura y Entra del equipo, revisar permisos de todos los recursos, dominio corporativo simulado y vistas por rol, ejecutar `npm ci`, `npm run lint`, `npm run coverage`, `npm run build` y `mvn clean verify` en backend. Acreditar 85% de líneas por separado. Los PDF de documentación y reportes existentes son anteriores y deben actualizarse con evidencia real de la versión integrada. Verificar despliegue en Vercel/Render/Neon y pruebas autorizadas de Resend/Calendar. Esta entrega intermedia no certifica cobertura ni compilación final.

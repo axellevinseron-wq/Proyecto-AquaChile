@@ -1,4 +1,6 @@
 const ICONOS = {
+  "ac-chart": <><path d="M3 3v18h18"/><path d="M7 16v-4m5 4V8m5 8V5"/></>,
+  "ac-ai": <><rect x="5" y="6" width="14" height="14" rx="3"/><path d="M12 6V3M2 11h3m14 0h3M9 16h6"/><circle cx="9" cy="11" r=".7"/><circle cx="15" cy="11" r=".7"/></>,
   menu: (
     <>
       <line x1="3" y1="6" x2="21" y2="6" />

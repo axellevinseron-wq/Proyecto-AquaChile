@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import CarpetaPrivada from "./CarpetaPrivada";
+import EntrevistaCalendar from "./EntrevistaCalendar";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { apiFetch } from "../apiClient";
 import {validarCandidato,validarSolicitudEvaluacion,erroresDesdeApi,} from "../validacionesFormularios";
 
@@ -21,9 +24,24 @@ export default function GestionPostgreSQL({ vista, sesion }) {
   const [formCandidato, setFormCandidato] = useState(false);
   const [formSolicitud, setFormSolicitud] = useState(false);
   const [candidato, setCandidato] = useState({ nombre: "", correo: "", telefono: "", rut: "" });
-  const [solicitud, setSolicitud] = useState({ postulacionId: "", evaluadorId: "", observaciones: "" });
-  const [edicion, setEdicion] = useState(null);
+  const [solicitud, setSolicitud] = useState({ postulacionId: "", observaciones: "" });
+  const [edicion, setEdicion] = useState(null); const [entrevistaActiva, setEntrevistaActiva] = useState(null);
+  const [carpetaId, setCarpetaId] = useState(null);
   const [guardando, setGuardando] = useState(false);
+  const [evaluadores, setEvaluadores] = useState([]);
+  const [errorEvaluadores, setErrorEvaluadores] = useState("");
+  useEffect(() => {
+    if (sesion.rolApi !== "ADMIN" || vista !== "solicitudes") return;
+    let vigente = true;
+    apiFetch("/api/usuarios").then(lista => {
+      if (vigente) setEvaluadores(lista.filter(u => u.rol === "EVALUADOR" && u.activo));
+    }).catch(e => { if (vigente) setErrorEvaluadores(e.message || "No se pudieron cargar los evaluadores."); });
+    return () => { vigente = false; };
+  }, [sesion.rolApi, vista]);
+  async function asignarEvaluador(s, evaluadorId) {
+    await ejecutar(() => apiFetch(`/api/solicitudes/${s.id}`, {method:"PUT", body:JSON.stringify({postulacionId:s.postulacionId,evaluadorId:evaluadorId || null,estado:s.estado,observaciones:s.observaciones || "",fechaSolicitud:s.fechaSolicitud || hoy(),fechaEvaluacion:s.fechaEvaluacion || null})}), "Evaluador actualizado correctamente.");
+  }
+
   const [erroresCandidato,setErroresCandidato] = useState({});
   const [erroresSolicitud,setErroresSolicitud] = useState({});
 
@@ -172,8 +190,7 @@ export default function GestionPostgreSQL({ vista, sesion }) {
       postulacionId:
         solicitud.postulacionId,
 
-      evaluadorId:
-        solicitud.evaluadorId || null,
+      evaluadorId: null,
 
       observaciones:
         solicitud.observaciones,
@@ -207,7 +224,6 @@ export default function GestionPostgreSQL({ vista, sesion }) {
 
       setSolicitud({
         postulacionId: "",
-        evaluadorId: "",
         observaciones: "",
       });
 
@@ -295,7 +311,7 @@ export default function GestionPostgreSQL({ vista, sesion }) {
 
   return <section>
     <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-      <h1 className="h3 mb-0">{vista === "candidatos" ? "Candidatos" : "Solicitudes de evaluación"}</h1>
+      <h1 className="h3 mb-0 ac-page-heading">{vista === "candidatos" ? "Candidatos" : "Solicitudes de evaluación"}</h1>
       <button className="btn btn-outline-primary btn-sm" onClick={actualizar}>Actualizar desde PostgreSQL</button>
     </div>
     {error && <div role="alert" className="alert alert-danger">{error}</div>}
@@ -438,26 +454,40 @@ export default function GestionPostgreSQL({ vista, sesion }) {
             )}
           </label>
           
-          <p className="small text-secondary">El evaluador se podrá asignar posteriormente. Se registra con estado Pendiente.</p>
           <button className="btn btn-primary" disabled={guardando}>Guardar solicitud</button>
         </form>}
         {vista === "candidatos" ? <>
           <p className="text-secondary small">{datos.postulantes.length} postulantes registrados en PostgreSQL.</p>
-          <div className="table-responsive"><table className="table table-hover align-middle"><thead><tr><th>Nombre</th><th>Correo</th><th>RUT</th><th>Postulaciones</th></tr></thead><tbody>
-            {filasCandidatos.map(p => <tr key={p.id}><td>{p.nombre}</td><td>{p.correo}</td><td>{p.rut || "—"}</td><td>{postulaciones.filter(x => x.postulanteId === p.id).length}</td></tr>)}
+          <div className="table-responsive ac-table-scroll" tabIndex={0} aria-label="Tabla de candidatos"><table className="table table-hover align-middle ac-candidatos-table"><thead><tr><th>Nombre</th><th>Correo</th><th>RUT</th><th>Postulaciones</th>{sesion.rolApi === "ADMIN" && <th>Carpeta privada</th>}</tr></thead><tbody>
+            {filasCandidatos.map(p => <tr key={p.id}><td>{p.nombre}</td><td>{p.correo}</td><td>{p.rut || "—"}</td><td>{postulaciones.filter(x => x.postulanteId === p.id).length}</td>{sesion.rolApi === "ADMIN" && <td><div className="d-flex flex-column gap-2">{postulaciones.filter(x => x.postulanteId === p.id).map(x => <button key={x.id} type="button" className="btn btn-outline-primary btn-sm" aria-expanded={carpetaId === x.id} onClick={() => setCarpetaId(carpetaId === x.id ? null : x.id)}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="me-2"><path d="M3 7V5h7l2 3h9v12H3z"/></svg> {x.oferta?.titulo || "Ver carpeta"}</button>)}</div></td>}</tr>)}
           </tbody></table></div>
+          {sesion.rolApi === "ADMIN" && carpetaId && postulaciones.some(x => x.id === carpetaId) && createPortal(<CarpetaModal onClose={() => setCarpetaId(null)} titulo={postulaciones.find(x => x.id === carpetaId)?.oferta?.titulo}><CarpetaPrivada key={carpetaId} id={carpetaId} abrirInicialmente /></CarpetaModal>, document.body)}
         </> : <>
           <p className="text-secondary small">{datos.solicitudes.length} solicitudes de evaluación y {postulaciones.length} postulaciones reales. Las postulaciones sin solicitud aún pueden evaluarse con IA.</p>
-          <div className="table-responsive"><table className="table table-hover align-middle"><thead><tr><th>Postulante</th><th>Oferta</th><th>Estado</th><th>Fecha</th><th>Actualizar estado</th><th>Observaciones</th></tr></thead><tbody>
-            {filasSolicitudes.map(s => <tr key={s.id}><td>{s.postulacion?.persona?.nombre || "Postulante"}</td><td>{s.postulacion?.oferta?.titulo || "Oferta"}</td><td>{normalizar(s.estado)}</td><td>{s.fechaSolicitud || "—"}</td><td><select aria-label={`Estado de ${s.postulacion?.persona?.nombre || s.id}`} className="form-select form-select-sm" disabled={guardando} value={normalizar(s.estado)} onChange={e => cambiarEstado(s, e.target.value)}>{ESTADOS.map(v => <option key={v}>{v}</option>)}</select></td><td style={{minWidth: 250}}>{edicion?.id === s.id ? <>
+          <div className="table-responsive ac-table-scroll" tabIndex={0} aria-label="Tabla de solicitudes"><table className="table table-hover align-middle ac-solicitudes-table"><thead><tr><th>Postulante</th><th>Oferta</th><th>Estado</th><th>Fecha</th><th>Actualizar estado</th><th>Observaciones</th></tr></thead><tbody>
+            {filasSolicitudes.map(s => <tr key={s.id} className={(entrevistaActiva || edicion?.id) ? ((entrevistaActiva || edicion?.id) === s.id ? "ac-selected" : "ac-muted") : ""}><td>{s.postulacion?.persona?.nombre || "Postulante"}</td><td>{s.postulacion?.oferta?.titulo || "Oferta"}</td><td>{normalizar(s.estado)}</td><td>{s.fechaSolicitud || "—"}</td><td><select aria-label={`Estado de ${s.postulacion?.persona?.nombre || s.id}`} className="form-select form-select-sm" disabled={guardando} value={normalizar(s.estado)} onChange={e => cambiarEstado(s, e.target.value)}>{ESTADOS.map(v => <option key={v}>{v}</option>)}</select>{sesion.rolApi === "ADMIN" && <div className="mt-2 text-start"><label className="small text-secondary d-block mb-1">Evaluador</label><select aria-label={`Evaluador de ${s.postulacion?.persona?.nombre || s.id}`} className="form-select form-select-sm" disabled={guardando || !!errorEvaluadores} value={s.evaluadorId || ""} onChange={e => asignarEvaluador(s,e.target.value)}><option value="">Sin asignar</option>{s.evaluadorId && !evaluadores.some(u=>u.id===s.evaluadorId) && <option value={s.evaluadorId}>Responsable actual</option>}{evaluadores.map(u=><option key={u.id} value={u.id}>{u.nombre}</option>)}</select></div>}</td><td style={{minWidth: 250}}>{edicion?.id === s.id ? <div className="ac-edit-panel ac-expand">
               <textarea aria-label="Editar observaciones" className="form-control" maxLength={2000} value={edicion.texto} disabled={guardando} onChange={e => setEdicion({id:s.id,texto:e.target.value})}/>
               <small>{edicion.texto.length}/2000</small>
               <div className="d-flex gap-2 mt-2"><button type="button" className="btn btn-primary btn-sm" disabled={guardando} onClick={() => guardarObservaciones(s)}>Guardar</button><button type="button" className="btn btn-outline-secondary btn-sm" disabled={guardando} onClick={() => setEdicion(null)}>Cancelar</button></div>
-            </> : <><div style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{s.observaciones || "Sin observaciones"}</div><button type="button" className="btn btn-outline-primary btn-sm mt-1" disabled={guardando} onClick={() => setEdicion({id:s.id,texto:s.observaciones || ""})}>Editar observaciones</button></>}</td></tr>)}
+            </div> : <><div className="ac-observacion-box" style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{s.observaciones || "Sin observaciones"}</div><button type="button" className="btn btn-outline-primary btn-sm mt-1" disabled={guardando} onClick={() => {setEntrevistaActiva(null);setEdicion({id:s.id,texto:s.observaciones || ""});}}>Editar observaciones</button></>}<EntrevistaCalendar id={s.id} abierto={entrevistaActiva === s.id} setAbierto={v => {setEntrevistaActiva(v ? s.id : null); if(v) setEdicion(null);}}/></td></tr>)}
           </tbody></table></div>
           {filasSolicitudes.length === 0 && <p>No hay solicitudes de evaluación registradas. Puedes crear una a partir de una postulación.</p>}
         </>}
       </div>
     </>}
   </section>;
+}
+
+function CarpetaModal({ onClose, titulo, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => { if (dialog.open) dialog.close(); };
+  }, []);
+  return <dialog ref={ref} aria-label="Carpeta privada" onCancel={e => { e.preventDefault(); onClose(); }} style={{width:"min(900px, 94vw)",maxHeight:"90vh",border:"1px solid #adb5bd",borderRadius:12,padding:0,boxShadow:"0 20px 70px #0004"}}>
+    <style>{`dialog::backdrop { background: rgba(20,32,42,.55); }`}</style>
+    <header className="d-flex justify-content-between align-items-center gap-3 border-bottom p-3"><div><strong>Carpeta privada</strong><div className="small text-secondary">{titulo}</div></div><button type="button" className="btn-close" aria-label="Cerrar carpeta" onClick={onClose}/></header>
+    <div className="p-3">{children}</div>
+  </dialog>;
 }

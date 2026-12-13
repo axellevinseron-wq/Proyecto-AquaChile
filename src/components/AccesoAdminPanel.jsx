@@ -126,13 +126,13 @@ export default function AccesoAdminPanel() {
   }
 
   return (
-    <section aria-labelledby="titulo-acceso">
+    <section className="ac-access-panel" aria-labelledby="titulo-acceso">
       <div className="card card-body caja caja--azul mb-3">
         <div className="d-flex justify-content-between align-items-center gap-2">
-          <h1 id="titulo-acceso" className="h4 mb-1">Solicitudes de acceso</h1>
+          <h1 id="titulo-acceso" className="h4 mb-1 ac-page-heading">Solicitudes de acceso</h1>
           <button className="btn btn-sm btn-outline-primary" type="button" onClick={() => { setCargando(true); cargar(); }}>Actualizar</button>
         </div>
-        <p className="small text-secondary mb-3">Solicitudes reales registradas en PostgreSQL.</p>
+        <p className="small text-secondary mb-3 ac-redundant-copy">Solicitudes reales registradas en PostgreSQL.</p>
         <div className="row g-2">
           <div className="col-12 col-md-8">
             <input aria-label="Buscar solicitudes" className="form-control" placeholder="Buscar por nombre, usuario, correo o RUT..." value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />

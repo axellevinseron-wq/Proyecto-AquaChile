@@ -27,7 +27,7 @@ function AppInterna() {
   }, []);
   const location = useLocation();
   const { notificar } = useToast();
-  const [opciones, setOpciones] = useOpciones();
+  const [opciones, setOpciones] = useOpciones(usuario?.correo);
   usePresenciaPropia(usuario?.usuario);
 
   const [sidebarAbierto, setSidebarAbierto] = useState(

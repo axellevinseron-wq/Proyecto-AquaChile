@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { leerActividad, registrarActividad } from "../actividadLocal";
 import Icon from "./Icon";
 import { useToast } from "./Toast";
 import { actualizarPerfil, obtenerUsuarios, PERMISOS, permisosDe } from "../auth";
@@ -87,7 +88,7 @@ function PerfilPanel({ sesion }) {
       banner: usuario.banner,
       ...cambios,
     });
-    if (resultado.ok) notificar(mensaje);
+    if (resultado.ok) { registrarActividad(sesion.correo || sesion.usuario, "Perfil actualizado"); notificar(mensaje); }
   }
 
   function empezarEdicion() {
@@ -112,9 +113,11 @@ function PerfilPanel({ sesion }) {
 
   return (
     <section aria-labelledby="titulo-perfil">
-      <h1 className="h3 mb-1" id="titulo-perfil">Mi perfil</h1>
-      <p className="text-secondary small mb-3">Información de tu cuenta y permisos en el sistema.</p>
+      <h1 className="h3 mb-1 ac-page-heading" id="titulo-perfil">Mi perfil</h1>
+      <p className="text-secondary small mb-3 ac-redundant-copy">Información de tu cuenta y permisos en el sistema.</p>
 
+      <div className="ac-profile-grid">
+      <div className="ac-profile-account">
       <div className="card perfil-cabecera mb-3">
         <div
           className="perfil-banner"
@@ -232,7 +235,8 @@ function PerfilPanel({ sesion }) {
         )}
       </div>
 
-      <div className="card card-body caja caja--azul">
+      </div>
+      <div className="card card-body caja caja--azul ac-profile-permissions">
         <h2 className="h5 mb-2">Permisos</h2>
         <p className="mb-0">
           {usuario.rol === "Administrador"
@@ -241,6 +245,12 @@ function PerfilPanel({ sesion }) {
               ? `Puedes entrar a: ${permitidas.join(", ")}.`
               : "Por ahora no tienes acceso a ninguna sección."}
         </p>
+      </div>
+      <div className="card card-body caja caja--azul ac-profile-activity">
+        <h2 className="h5">Actividad reciente</h2>
+        <p className="small text-secondary">Cambios confirmados desde este navegador.</p>
+        {leerActividad(sesion.correo || sesion.usuario).length === 0 ? <p>Sin actividad registrada desde esta actualización.</p> : <ul className="list-group list-group-flush">{leerActividad(sesion.correo || sesion.usuario).map((a,i) => <li className="list-group-item" key={i}><strong>{a.texto}</strong><div className="small text-secondary">{new Date(a.fecha).toLocaleString("es-CL")}</div></li>)}</ul>}
+      </div>
       </div>
     </section>
   );
