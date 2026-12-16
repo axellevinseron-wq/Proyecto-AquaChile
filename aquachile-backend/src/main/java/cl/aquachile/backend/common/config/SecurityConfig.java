@@ -107,7 +107,8 @@ public class SecurityConfig {
                         // Inicio de sesión público
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/auth/login"
+                                "/api/auth/login",
+                                "/api/auth/entra-simulado"
                         ).permitAll()
 
                         // Documentación Swagger
@@ -171,6 +172,11 @@ public class SecurityConfig {
                                 "ANALISTA_RECLUTAMIENTO"
                         )
 
+                        // El evaluador nunca crea ni elimina solicitudes ni modifica candidatos.
+                        .requestMatchers(HttpMethod.GET, "/api/solicitudes/historial").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/solicitudes").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/solicitudes/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/solicitudes/**").hasRole("ADMIN")
                         // Solicitudes de evaluación
                         .requestMatchers(
                                 "/api/solicitudes/**"
@@ -183,6 +189,16 @@ public class SecurityConfig {
                         .requestMatchers("/api/postulaciones/*/carpeta", "/api/postulaciones/*/carpeta/**")
                         .hasAnyRole("ADMIN", "EVALUADOR")
 
+                        // El acceso de evaluadores de lectura se filtra por asignación.
+                        .requestMatchers(HttpMethod.POST, "/api/postulantes/**", "/api/postulaciones/**", "/api/archivos/**")
+                        .hasAnyRole("ADMIN", "ANALISTA_RECLUTAMIENTO")
+                        .requestMatchers(HttpMethod.PUT, "/api/postulantes/**", "/api/postulaciones/**", "/api/archivos/**")
+                        .hasAnyRole("ADMIN", "ANALISTA_RECLUTAMIENTO")
+                        .requestMatchers(HttpMethod.PATCH, "/api/postulantes/**", "/api/postulaciones/**", "/api/archivos/**")
+                        .hasAnyRole("ADMIN", "ANALISTA_RECLUTAMIENTO")
+                        .requestMatchers(HttpMethod.DELETE, "/api/postulantes/**", "/api/postulaciones/**", "/api/archivos/**")
+                        .hasAnyRole("ADMIN", "ANALISTA_RECLUTAMIENTO")
+                        .requestMatchers("/api/dashboard/jefatura", "/api/dashboard/jefatura/**").hasRole("ADMIN")
                         // Postulantes, postulaciones, archivos,
                         // IA e indicadores
                         .requestMatchers(

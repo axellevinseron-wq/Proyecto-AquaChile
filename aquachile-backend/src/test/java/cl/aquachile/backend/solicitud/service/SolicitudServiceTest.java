@@ -15,6 +15,7 @@ class SolicitudServiceTest {
  final PostulacionRepository postulaciones=mock(PostulacionRepository.class);
  final UsuarioRepository usuarios=mock(UsuarioRepository.class);
  final SolicitudService service=new SolicitudService(repo,postulaciones,usuarios);
+ @org.junit.jupiter.api.BeforeEach void auditoria(){org.springframework.test.util.ReflectionTestUtils.setField(service,"historial",mock(SolicitudHistorialService.class));}
  final UUID id=UUID.randomUUID(),post=UUID.randomUUID(),eval=UUID.randomUUID();
  final SolicitudRequest request=new SolicitudRequest(post,null,"PENDIENTE","nota",null,null);
  @Test void lista(){when(repo.listar()).thenReturn(List.of());assertTrue(service.listar().isEmpty());}
@@ -24,6 +25,6 @@ class SolicitudServiceTest {
  @Test void evaluadorInexistente(){when(postulaciones.existsById(post)).thenReturn(true);var r=new SolicitudRequest(post,eval,"PENDIENTE",null,null,null);assertThrows(ResponseStatusException.class,()->service.crear(r));}
  @Test void evaluadorSinRol(){when(postulaciones.existsById(post)).thenReturn(true);when(usuarios.findById(eval)).thenReturn(Optional.of(new Usuario(eval,"Ana","ana@cl.cl","hash",Rol.ANALISTA_RECLUTAMIENTO,true)));var r=new SolicitudRequest(post,eval,"PENDIENTE",null,null,null);assertThrows(ResponseStatusException.class,()->service.crear(r));}
  @Test void evaluadorValido(){when(postulaciones.existsById(post)).thenReturn(true);when(usuarios.findById(eval)).thenReturn(Optional.of(new Usuario(eval,"Ana","ana@cl.cl","hash",Rol.EVALUADOR,true)));when(repo.guardar(any())).thenAnswer(i->i.getArgument(0));assertNotNull(service.crear(new SolicitudRequest(post,eval,"PENDIENTE",null,null,null)));}
- @Test void actualiza(){when(repo.obtener(id)).thenReturn(Optional.of(mock(Solicitud.class)));when(postulaciones.existsById(post)).thenReturn(true);when(repo.guardar(any())).thenAnswer(i->i.getArgument(0));assertNotNull(service.actualizar(id,request));}
- @Test void elimina(){when(repo.obtener(id)).thenReturn(Optional.of(mock(Solicitud.class)));service.eliminar(id);verify(repo).eliminar(id);}
+ @Test void actualiza(){when(repo.bloquear(id)).thenReturn(Optional.of(mock(Solicitud.class)));when(postulaciones.existsById(post)).thenReturn(true);when(repo.guardar(any())).thenAnswer(i->i.getArgument(0));assertNotNull(service.actualizar(id,request));}
+ @Test void elimina(){when(repo.bloquear(id)).thenReturn(Optional.of(mock(Solicitud.class)));service.eliminar(id);verify(repo).eliminar(id);}
 }

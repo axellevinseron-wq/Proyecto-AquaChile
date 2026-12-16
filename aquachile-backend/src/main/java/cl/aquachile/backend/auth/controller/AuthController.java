@@ -22,6 +22,14 @@ public class AuthController {
         return service.login(request);
     }
 
+    @PostMapping("/entra-simulado")
+    @io.swagger.v3.oas.annotations.Operation(
+            summary = "Acceso corporativo simulado (Microsoft Entra ID)",
+            description = "Demostración académica: valida una cuenta de prueba local @aquachile.cl y emite JWT. No establece conexión con Microsoft.")
+    public LoginResponse loginEntraSimulado(@Valid @RequestBody LoginRequest request) {
+        return service.loginEntraSimulado(request);
+    }
+
     @GetMapping("/me")
     public UsuarioResponse me(Authentication authentication) {
         return service.obtenerUsuarioAutenticado(authentication.getName());

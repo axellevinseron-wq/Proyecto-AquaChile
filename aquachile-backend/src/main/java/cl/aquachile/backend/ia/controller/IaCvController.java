@@ -1,5 +1,7 @@
 
+
 package cl.aquachile.backend.ia.controller;
+import cl.aquachile.backend.common.security.AccesoEvaluador;
 
 import cl.aquachile.backend.archivo.repository.CvAdjuntoRepository;
 import cl.aquachile.backend.ia.service.IaService;
@@ -23,6 +25,7 @@ import java.util.UUID;
 @SecurityRequirement(name = "bearerAuth")
 public class IaCvController {
 
+    @org.springframework.beans.factory.annotation.Autowired private AccesoEvaluador acceso;
     private final CvAdjuntoRepository adjuntos;
     private final PdfTextoService pdfTextoService;
     private final IaService iaService;
@@ -45,6 +48,7 @@ public class IaCvController {
             @PathVariable UUID id
     ) {
 
+        if(AccesoEvaluador.esEvaluador()) acceso.postulacion(id);
         var cv = adjuntos.findByPostulacionId(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND,

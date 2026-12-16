@@ -10,12 +10,40 @@ const change = (label, value) => fireEvent.change(screen.getByLabelText(label), 
 const submit = name => fireEvent.submit(screen.getByRole('button', { name }).closest('form'));
 beforeEach(() => { vi.resetAllMocks(); leerSesionApi.mockReturnValue({ correo: 'admin@example.com', token: 'ficticio' }); });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
-const oferta = { id: 1, titulo: 'Analista ficticio', categoria: 'Personas', ubicacion: 'Puerto Montt', modalidad: 'HIBRIDA', publicada: true, descripcion: 'Descripción', requisitos: 'Experiencia' };
+const oferta = { id: 1, titulo: 'Analista de Reclutamiento', categoria: 'Personas', familiaCargo: 'Personas y Cultura', ubicacion: 'Puerto Montt', modalidad: 'HIBRIDA', publicada: true, estadoGestion: 'PUBLICADA', cupos: 2, descripcion: 'Descripción de prueba', requisitos: 'Experiencia', funcionesPrincipales: 'Revisar postulaciones', beneficios: 'Capacitación', rangoSalarial: '$1.000.000' };
 function ofertas() { apiFetch.mockImplementation(async (ruta, config) => config?.method === 'GET' ? (ruta.endsWith('ofertas') ? [oferta] : [{ ofertaId: 1 }]) : {}); render(<OfertasAdminPanel />); }
 describe('Administración de ofertas', () => {
   it('carga y permite cancelar edición', async () => { ofertas(); await screen.findByText(oferta.titulo); click('Editar'); expect(screen.getByLabelText('Modalidad')).toHaveValue('Híbrida'); click('Cancelar'); expect(screen.queryByLabelText('Cargo')).not.toBeInTheDocument(); });
-  it('crea una oferta con datos transformados', async () => { ofertas(); await screen.findByText(oferta.titulo); click('Nueva oferta'); change('Cargo','Nuevo cargo'); change('Área','Operaciones'); change('Ubicación','Chiloé'); change('Modalidad','Remota'); change('Descripción','Descripción ficticia'); change('Requisitos','Experiencia'); change('Estado','Cerrada'); submit('Guardar oferta'); expect(await screen.findByText('Oferta creada.')).toBeInTheDocument(); expect(apiFetch).toHaveBeenCalledWith('/api/ofertas', expect.objectContaining({ method:'POST', body:expect.any(String) })); const llamada=apiFetch.mock.calls.find(([,c])=>c.method==='POST'); expect(JSON.parse(llamada[1].body)).toMatchObject({ titulo:'Nuevo cargo', modalidad:'REMOTA', publicada:false }); });
-  it('edita y cierra una oferta', async () => { ofertas(); await screen.findByText(oferta.titulo); click('Editar'); change('Cargo','Cargo actualizado'); submit('Guardar oferta'); await screen.findByText('Oferta actualizada.'); click('Cerrar'); await screen.findByText('Oferta cerrada.'); expect(apiFetch).toHaveBeenCalledWith('/api/ofertas/1',expect.objectContaining({method:'PUT'})); });
+  it('crea una oferta con datos transformados', async () => {
+    ofertas(); await screen.findByText(oferta.titulo); click('Nueva oferta');
+    change('Área','Operaciones'); change('Cargo','Analista de Logística'); change('Ubicación','Chiloé');
+    change('Modalidad','Remota'); change('Descripción','Descripción ficticia');
+    change('Funciones principales','Coordinar procesos'); change('Requisitos','Experiencia');
+    change('Beneficios','Capacitación'); change('Remuneración o rango salarial','$1.000.000');
+    change('Estado','Cerrada'); change('Motivo de cierre','DECISION_ADMINISTRATIVA');
+    submit('Guardar oferta');
+    expect(await screen.findByText('Oferta creada correctamente.')).toBeInTheDocument();
+    const llamada=apiFetch.mock.calls.find(([ruta,c])=>ruta==='/api/ofertas' && c.method==='POST');
+    expect(llamada).toBeDefined();
+    expect(JSON.parse(llamada[1].body)).toMatchObject({
+      titulo:'Analista de Logística', categoria:'Operaciones', familiaCargo:'Logística y Distribución',
+      modalidad:'REMOTA', publicada:false, estadoGestion:'CERRADA', motivoCierre:'DECISION_ADMINISTRATIVA',
+    });
+  });
+  it('edita y cierra una oferta', async () => {
+    ofertas(); await screen.findByText(oferta.titulo); click('Editar');
+    change('Cargo','Psicólogo Organizacional'); submit('Guardar oferta');
+    await screen.findByText('Oferta actualizada correctamente.');
+    expect(apiFetch).toHaveBeenCalledWith('/api/ofertas/1', expect.objectContaining({
+      method:'PUT', body:expect.stringContaining('Psicólogo Organizacional'),
+    }));
+    click('Cerrar'); change('Motivo de cierre','DECISION_ADMINISTRATIVA'); submit('Guardar oferta');
+    await screen.findByText('Oferta actualizada correctamente.');
+    const cierres=apiFetch.mock.calls.filter(([ruta,c])=>ruta==='/api/ofertas/1' && c.method==='PUT');
+    expect(JSON.parse(cierres.at(-1)[1].body)).toMatchObject({
+      estadoGestion:'CERRADA', publicada:false, motivoCierre:'DECISION_ADMINISTRATIVA',
+    });
+  });
   it('informa error al cargar', async () => { apiFetch.mockRejectedValue(new Error('Sin conexión')); render(<OfertasAdminPanel/>); expect(await screen.findByRole('alert')).toHaveTextContent('Sin conexión'); });
   it('informa error al guardar', async () => { ofertas(); await screen.findByText(oferta.titulo); click('Editar'); apiFetch.mockRejectedValueOnce(new Error('No autorizado')); submit('Guardar oferta'); expect(await screen.findByRole('alert')).toHaveTextContent('No autorizado'); });
 });

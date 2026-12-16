@@ -166,6 +166,12 @@ function PerfilPanel({ sesion }) {
           <p className="perfil-nombre">{usuario.nombre || usuario.usuario}</p>
           <p className="perfil-usuario">@{usuario.usuario}</p>
           <span className="badge text-bg-dark mb-2">{usuario.rol}</span>
+          {sesion.proveedor === "ENTRA_SIMULADO" && (
+            <div className="small text-secondary mb-2">
+              <span className="badge text-bg-light border text-dark">Entra ID simulado</span>
+              <p className="mb-0 mt-1">{sesion.correo}</p>
+            </div>
+          )}
           <p className="perfil-conectado">
             <span className="punto-online" aria-hidden="true" /> Usuario conectado
           </p>

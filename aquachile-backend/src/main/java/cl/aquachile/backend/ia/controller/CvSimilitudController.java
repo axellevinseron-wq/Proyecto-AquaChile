@@ -1,5 +1,7 @@
 package cl.aquachile.backend.ia.controller;
 
+import cl.aquachile.backend.common.security.AccesoEvaluador;
+
 import cl.aquachile.backend.archivo.repository.CvAdjuntoRepository;
 import cl.aquachile.backend.ia.service.PdfTextoService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -17,6 +19,7 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/ia/postulaciones")
 @SecurityRequirement(name = "bearerAuth")
 public class CvSimilitudController {
+    @org.springframework.beans.factory.annotation.Autowired private AccesoEvaluador acceso;
     private final CvAdjuntoRepository repositorio;
     private final PdfTextoService extractor;
     private final Path raiz;
@@ -30,6 +33,8 @@ public class CvSimilitudController {
 
     @GetMapping("/{id}/similitud-cv")
     public Map<String, Object> comprobar(@PathVariable UUID id) {
+        if(AccesoEvaluador.esEvaluador()) acceso.postulacion(id);
+        Set<UUID> permitidas = AccesoEvaluador.esEvaluador() ? acceso.postulacionesPropias() : null;
         var objetivo = repositorio.findByPostulacionId(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "La postulacion no tiene CV asociado"));
         byte[] original = objetivo.tieneContenido() ? objetivo.contenido() : leer(objetivo.rutaRelativa());
@@ -40,7 +45,7 @@ public class CvSimilitudController {
         int omitidos = 0;
         // Limite para evitar recorrer indefinidamente el almacenamiento en una solicitud HTTP.
         for (var otro : repositorio.findAll()) {
-            if (otro.postulacionId().equals(id)) continue;
+            if (otro.postulacionId().equals(id) || (permitidas != null && !permitidas.contains(otro.postulacionId()))) continue;
             if (revisados >= 200) { omitidos++; continue; }
             revisados++;
             try {

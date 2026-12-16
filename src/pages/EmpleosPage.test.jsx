@@ -150,7 +150,7 @@ describe('Portal de empleos', () => {
     enviarPostulacion();
 
     expect(
-        await screen.findByText(/Recibimos tu postulación/)
+        await screen.findByText(/Postulación enviada correctamente/)
     ).toBeInTheDocument();
 
     expect(apiFetch).toHaveBeenCalledTimes(2);
@@ -169,7 +169,7 @@ describe('Portal de empleos', () => {
   it.each([
     ['cv.txt', 'text/plain', 1, /formato PDF/],
     ['cv.pdf', 'text/plain', 1, /formato PDF/],
-    ['cv.pdf', 'application/pdf', 5000001, /5 MB/],
+    ['cv.pdf', 'application/pdf', 5000001, /^El curr.*no puede superar los 5 MB\.$/],
   ])(
       'rechaza archivo %s (%s, %i bytes)',
       async (nombre, tipo, bytes, mensaje) => {
@@ -181,15 +181,12 @@ describe('Portal de empleos', () => {
           name: oferta.titulo,
         });
 
-        adjuntar(
-            new File([new Uint8Array(bytes)], nombre, {
-              type: tipo,
-            })
-        );
+        completar();
+        adjuntar(new File([new Uint8Array(bytes)], nombre, { type: tipo }));
+        enviarPostulacion();
 
-        expect(
-            screen.getByRole('alert')
-        ).toHaveTextContent(mensaje);
+        expect(screen.getByRole('alert')).toHaveTextContent('Revisa los datos de tu postulación.');
+        expect(screen.getByText(mensaje)).toBeInTheDocument();
 
         expect(apiFetch).toHaveBeenCalledTimes(1);
       }

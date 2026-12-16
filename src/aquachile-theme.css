@@ -170,3 +170,48 @@ tr.ac-selected > td {--bs-table-bg-state:transparent;}
 .ac-access-panel .badge.text-bg-danger {background:#f1e3e3!important;color:#8b4949!important;}
 .ac-access-panel .badge.text-bg-secondary {background:#e8ebee!important;color:#52606b!important;}
 [data-bs-theme="dark"] .ac-access-panel .list-group-item.active {background:#344957!important;color:#f1f5f7!important;border-color:#526674!important;}
+
+/* Candidatos y solicitudes: controles en una sola fila en escritorio. */
+.gestion-toolbar .gestion-cambio {
+  margin-bottom: 0;
+  max-width: 100%;
+}
+.gestion-toolbar > .btn {
+  flex-shrink: 0;
+}
+
+/* Inicio: misma paleta de tarjetas que los indicadores de Jefatura. */
+.inicio-indicadores .small-box--celeste {
+  --inicio-acento: #2474b5;
+  --inicio-fondo: #e7f1fc;
+  --inicio-texto: #174a75;
+}
+.inicio-indicadores .small-box--amarillo {
+  --inicio-acento: #d09522;
+  --inicio-fondo: #fff3d9;
+  --inicio-texto: #7a4d09;
+}
+.inicio-indicadores .small-box--azul {
+  --inicio-acento: #3878c5;
+  --inicio-fondo: #e8f0ff;
+  --inicio-texto: #254f8d;
+}
+.inicio-indicadores .small-box--verde {
+  --inicio-acento: #278866;
+  --inicio-fondo: #e5f5ed;
+  --inicio-texto: #1b654c;
+}
+.inicio-indicadores .small-box[class*="small-box--"] {
+  background: var(--inicio-fondo, #e7f1fc) !important;
+  color: var(--inicio-texto, #174a75) !important;
+  border: 1px solid color-mix(in srgb, var(--inicio-acento, #2474b5) 22%, var(--bs-border-color));
+  border-left: 4px solid var(--inicio-acento, #2474b5);
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(36, 52, 65, .05);
+}
+[data-bs-theme="dark"] .inicio-indicadores .small-box[class*="small-box--"] {
+  background: color-mix(in srgb, var(--inicio-acento, #2474b5) 21%, #1c2831) !important;
+  color: color-mix(in srgb, var(--inicio-acento, #2474b5) 40%, white) !important;
+  border-color: color-mix(in srgb, var(--inicio-acento, #2474b5) 38%, #1c2831);
+  border-left-color: var(--inicio-acento, #2474b5);
+}
