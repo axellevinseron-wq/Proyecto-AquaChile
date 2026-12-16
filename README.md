@@ -20,10 +20,10 @@ La aplicación está publicada en Internet. Para utilizarla desde otro computado
 
 | Recurso | Enlace |
 |---|---|
-| Aplicación web | [Abrir AquaChile](https://aquachile-frontend.vercel.app/) |
-| Portal de empleos | [Ofertas laborales](https://aquachile-frontend.vercel.app/empleos) |
-| Panel interno | [Iniciar sesión](https://aquachile-frontend.vercel.app/acceso) |
-| API REST | [Swagger](https://aquachile-backend-1784.onrender.com/swagger-ui/index.html) |
+| Aplicación web | [Abrir AquaChile](https://aquachile-frontend-eft.vercel.app/) |
+| Portal de empleos | [Ofertas laborales](https://aquachile-frontend-eft.vercel.app/empleos) |
+| Panel interno | [Iniciar sesión](https://aquachile-frontend-eft.vercel.app/acceso) |
+| API REST | [Swagger](https://aquachile-backend-eft.onrender.com/swagger-ui/index.html) |
 | Administración del backend | [Render](https://dashboard.render.com/) |
 | Administración del frontend | [Vercel](https://vercel.com/dashboard) |
 | Administración de PostgreSQL | [Neon](https://console.neon.tech/) |
