@@ -1,0 +1,69 @@
+/* Acento del acceso de demostración, independiente del tema habitual. */
+.login-card .login-entra-aviso {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid #b9d9f7;
+  border-left: 4px solid #0078d4;
+  border-radius: 8px;
+  background: #eff7ff;
+  color: #16446e;
+  font-size: .85rem;
+  line-height: 1.45;
+}
+
+.login-card .login-entra-aviso strong {
+  font-size: .9rem;
+  color: #005a9e;
+}
+
+.login-card.login-card--entra .login-boton {
+  background: #0067b8;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 103, 184, .22);
+  transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.login-card.login-card--entra .login-boton:hover:not(:disabled) {
+  background: #005a9e;
+  box-shadow: 0 6px 15px rgba(0, 103, 184, .3);
+  transform: translateY(-1px);
+}
+
+.login-card.login-card--entra .login-boton:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.login-card.login-card--entra .login-boton:focus-visible,
+.login-card.login-card--entra .login-campo:focus-within,
+.login-card .login-entra-selector:focus-visible {
+  outline: 2px solid #0078d4;
+  outline-offset: 3px;
+}
+
+.login-card .login-entra-selector {
+  border: 1px solid #0067b8;
+  background: #fff;
+  color: #005a9e;
+  font-weight: 600;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+.login-card .login-entra-selector:hover:not(:disabled) {
+  background: #eff7ff;
+  border-color: #005a9e;
+  color: #004578;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-card.login-card--entra .login-boton,
+  .login-card .login-entra-selector {
+    transition: none;
+    transform: none;
+  }
+
+  .login-card.login-card--entra .login-boton:hover:not(:disabled) {
+    transform: none;
+  }
+}

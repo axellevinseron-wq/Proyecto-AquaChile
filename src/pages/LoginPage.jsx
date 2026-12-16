@@ -2,8 +2,9 @@ import logoCorporativo from '../assets/logo-aquachile.png';
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
-import { loginApi } from "../apiClient";
+import { loginApi, loginEntraSimuladoApi } from "../apiClient";
 import { validarLogin } from "../validacionesFormularios";
+import "./EntraLogin.css";
 
 const CLAVE_USUARIO = "vcm-usuario-recordado";
 
@@ -47,6 +48,16 @@ function LoginPage({ onLogin }) {
         leerUsuarioRecordado() !== ""
     );
 
+  const [entraSimulado, setEntraSimulado] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+
+  function cambiarAcceso() {
+    setEntraSimulado(actual => !actual);
+    setClave("");
+    setErroresCampos({});
+    setMensaje("");
+  }
+
   const [mensaje, setMensaje] =
     useState("");
 
@@ -59,6 +70,7 @@ function LoginPage({ onLogin }) {
   async function enviar(evento) {
 
     evento.preventDefault();
+    if (enviando) return;
 
     const correo =
       usuario.trim();
@@ -74,6 +86,11 @@ function LoginPage({ onLogin }) {
         clave
       );
 
+
+    if (entraSimulado && !errores.correo &&
+        !/^[^@\s]+@aquachile\.cl$/i.test(correo)) {
+      errores.correo = "Usa una cuenta de prueba @aquachile.cl.";
+    }
 
     if (
       Object.keys(errores).length > 0
@@ -100,13 +117,13 @@ function LoginPage({ onLogin }) {
     // LOGIN CONTRA BACKEND
     // ========================================
 
+    setEnviando(true);
+
     try {
 
-      const sesion =
-        await loginApi(
-          correo,
-          clave
-        );
+      const sesion = entraSimulado
+        ? await loginEntraSimuladoApi(correo, clave)
+        : await loginApi(correo, clave);
 
 
       guardarUsuarioRecordado(
@@ -124,6 +141,10 @@ function LoginPage({ onLogin }) {
     } catch (err) {
 
 
+      if (err.fieldErrors && Object.keys(err.fieldErrors).length) {
+        setErroresCampos(err.fieldErrors);
+      }
+
       // Credenciales incorrectas
       if (
         err.status === 401
@@ -139,9 +160,9 @@ function LoginPage({ onLogin }) {
         err.status === 403
       ) {
 
-        setMensaje(
-          "No tienes permisos para acceder al sistema."
-        );
+        setMensaje(entraSimulado
+          ? "El acceso corporativo simulado requiere una cuenta de prueba autorizada @aquachile.cl."
+          : "No tienes permisos para acceder al sistema.");
 
 
       // Otros errores
@@ -152,6 +173,8 @@ function LoginPage({ onLogin }) {
           "No fue posible iniciar sesión."
         );
       }
+    } finally {
+      setEnviando(false);
     }
   }
 
@@ -164,7 +187,7 @@ function LoginPage({ onLogin }) {
 
 
         <form
-          className="login-card"
+          className={entraSimulado ? "login-card login-card--entra" : "login-card"}
           onSubmit={enviar}
           noValidate
         >
@@ -174,6 +197,12 @@ function LoginPage({ onLogin }) {
             Iniciar sesión
           </h1>
 
+          {entraSimulado && (
+            <div className="login-entra-aviso" role="note">
+              <strong>Microsoft Entra ID · Demo</strong>
+              <span>Solo cuentas de prueba @aquachile.cl.</span>
+            </div>
+          )}
 
           {/* ============================== */}
           {/* CORREO ELECTRÓNICO             */}
@@ -208,6 +237,8 @@ function LoginPage({ onLogin }) {
                 autoComplete="username"
                 placeholder="Correo electrónico"
                 value={usuario}
+                disabled={enviando}
+                aria-invalid={!!erroresCampos.correo}
                 className={
                   erroresCampos.correo
                     ? "is-invalid"
@@ -286,6 +317,8 @@ function LoginPage({ onLogin }) {
                 autoComplete="current-password"
                 placeholder="Contraseña"
                 value={clave}
+                disabled={enviando}
+                aria-invalid={!!erroresCampos.password}
                 className={
                   erroresCampos.password
                     ? "is-invalid"
@@ -378,8 +411,20 @@ function LoginPage({ onLogin }) {
           <button
             type="submit"
             className="login-boton"
+            disabled={enviando}
           >
-            INGRESAR
+            {enviando ? "INGRESANDO..." : entraSimulado ? "INGRESAR CON ENTRA ID" : "INGRESAR"}
+          </button>
+
+          <button
+            type="button"
+            className={`btn w-100 mt-2 d-flex align-items-center justify-content-center gap-2 ${entraSimulado ? "btn-outline-secondary" : "login-entra-selector"}`}
+            onClick={cambiarAcceso}
+            disabled={enviando}
+            aria-pressed={entraSimulado}
+          >
+            <Icon nombre="escudo" size={17} />
+            {entraSimulado ? "Volver al acceso habitual" : "Microsoft Entra ID · Demo"}
           </button>
 
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import App from "./App";
@@ -28,6 +28,12 @@ beforeEach(() => {
     }
     if (metodo === "GET") {
       if (ruta === "/api/postulantes") return [...postulantes];
+      if (ruta === "/api/dashboard/jefatura") return {
+        fechaConsulta: "2026-12-16", total: 0, pendientes: 0, enProceso: 0,
+        finalizadas: 0, vencidas: 0, sinPlazo: 0, sinAsignar: 0, otrosEstados: 0,
+        carga: [], entrevistas: [], solicitudes: [],
+      };
+      if (ruta === "/api/solicitudes/historial") return [];
       if (["/api/postulaciones", "/api/ofertas", "/api/solicitudes", "/api/admin/solicitudes-acceso", "/api/publico/ofertas", "/api/usuarios"].includes(ruta)) return [];
     }
     throw new Error(`API no simulada: ${metodo} ${ruta}`);
@@ -38,7 +44,7 @@ beforeEach(() => {
   vi.mocked(loginApi).mockReset();
   vi.mocked(loginApi).mockImplementation(async (correo, password) => {
     if (correo !== "admin@aquachile.cl" || password !== "admin123") {
-      throw new Error("Credenciales inválidas");
+      throw Object.assign(new Error("Credenciales inválidas"), { status: 401 });
     }
     const sesion = {
       token: "jwt-de-prueba",
@@ -76,7 +82,7 @@ function prepararSesion() {
 }
 
 async function iniciarSesion(usuario) {
-  await usuario.type(screen.getByLabelText("Usuario"), "admin@aquachile.cl");
+  await usuario.type(screen.getByLabelText("Correo electrónico"), "admin@aquachile.cl");
   await usuario.type(screen.getByLabelText("Contraseña"), "admin123");
   await usuario.click(screen.getByRole("button", { name: "INGRESAR" }));
 }
@@ -90,10 +96,10 @@ describe("Login", () => {
   it("muestra error con credenciales incorrectas", async () => {
     const usuario = userEvent.setup();
     mostrarApp("/acceso");
-    await usuario.type(screen.getByLabelText("Usuario"), "admin@aquachile.cl");
+    await usuario.type(screen.getByLabelText("Correo electrónico"), "admin@aquachile.cl");
     await usuario.type(screen.getByLabelText("Contraseña"), "mala");
     await usuario.click(screen.getByRole("button", { name: "INGRESAR" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("No fue posible iniciar sesión");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Correo o contraseña incorrectos.");
   });
 });
 
@@ -135,8 +141,10 @@ describe("Candidatos: formulario y búsqueda", () => {
     const usuario = userEvent.setup();
     await abrirFormulario(usuario);
     await usuario.click(screen.getByRole("button", { name: "Guardar candidato" }));
-    expect(screen.getByLabelText("Nombre completo")).toBeInvalid();
-    expect(screen.getByLabelText("Correo")).toBeInvalid();
+    expect(screen.getByLabelText(/^Nombre completo/)).toHaveClass("is-invalid");
+    expect(screen.getByText("El nombre es obligatorio.")).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Correo/)).toHaveClass("is-invalid");
+    expect(screen.getByText("El correo es obligatorio.")).toBeInTheDocument();
     expect(apiFetch).not.toHaveBeenCalledWith("/api/postulantes", expect.objectContaining({ method: "POST" }));
   });
 
@@ -148,7 +156,7 @@ describe("Candidatos: formulario y búsqueda", () => {
     await usuario.type(screen.getByLabelText("Teléfono"), "+56912345678");
     await usuario.type(screen.getByLabelText("RUT"), "12.345.678-5");
     await usuario.click(screen.getByRole("button", { name: "Guardar candidato" }));
-    expect(await screen.findByText("Candidato guardado en PostgreSQL.")).toBeInTheDocument();
+    expect(await screen.findByText("Candidato registrado correctamente.")).toBeInTheDocument();
     expect(await screen.findByText("Valeria Mora")).toBeInTheDocument();
     expect(apiFetch).toHaveBeenCalledWith("/api/postulantes", expect.objectContaining({ method: "POST", body: JSON.stringify({ nombre: "Valeria Mora", correo: "valeria.mora@example.test", telefono: "+56912345678", rut: "12.345.678-5" }) }));
   });
@@ -161,7 +169,7 @@ describe("Candidatos: formulario y búsqueda", () => {
     await usuario.type(screen.getByLabelText("Teléfono"), "+56912345678");
     await usuario.type(screen.getByLabelText("RUT"), "12.345.678-5");
     await usuario.click(screen.getByRole("button", { name: "Guardar candidato" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Ya existe un candidato con ese correo.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Ya existe un candidato con este correo.");
     expect(apiFetch).not.toHaveBeenCalledWith("/api/postulantes", expect.objectContaining({ method: "POST" }));
   });
 
@@ -202,14 +210,16 @@ describe("Página pública de solicitudes", () => {
 
   it("solicita los datos personales y un CV obligatorio en PDF", () => {
     mostrarApp("/solicitud");
-    expect(screen.getByRole("textbox", { name: "Nombre" })).toBeRequired();
-    expect(screen.getByRole("textbox", { name: "Apellido" })).toBeRequired();
-    expect(screen.getByRole("textbox", { name: "RUT" })).toBeRequired();
-    expect(screen.getByRole("textbox", { name: "Correo electrónico" })).toBeRequired();
     const cv = screen.getByLabelText(/Currículum vitae \(obligatorio\)/);
-    expect(cv).toBeRequired();
     expect(cv).toHaveAttribute("type", "file");
     expect(cv).toHaveAttribute("accept", ".pdf,application/pdf");
+    fireEvent.submit(screen.getByRole("button", {name: "Enviar solicitud"}).closest("form"));
+    for (const mensaje of ["El nombre es obligatorio.", "El apellido es obligatorio.",
+      "El RUT es obligatorio.", "El correo electrónico es obligatorio.",
+      "Debes adjuntar tu currículum vitae."]) {
+      expect(screen.getByText(mensaje)).toBeInTheDocument();
+    }
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("muestra la navegación pública sin menú lateral", () => {
@@ -230,8 +240,10 @@ describe("Página pública de solicitudes", () => {
 
   it("requiere correo y código de seguimiento para consultar", () => {
     mostrarApp("/solicitud?tab=estado");
-    expect(screen.getByRole("textbox", { name: "Correo electrónico" })).toBeRequired();
-    expect(screen.getByRole("textbox", { name: "Código de seguimiento" })).toBeRequired();
+    fireEvent.submit(screen.getByRole("button", {name: "Consultar estado"}).closest("form"));
+    expect(screen.getByText("Ingresa tu correo electrónico.")).toBeInTheDocument();
+    expect(screen.getByText("Ingresa el código de seguimiento.")).toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("no muestra solicitudes de ejemplo", () => {

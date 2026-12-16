@@ -1,0 +1,16 @@
+aquachile-backend/
+node_modules/
+coverage/
+dist/
+.git/
+.idea/
+.vercel/
+.env
+.env.*
+uploads/
+credentials.json
+client_secret*.json
+token.json
+*.pem
+*.key
+*.log

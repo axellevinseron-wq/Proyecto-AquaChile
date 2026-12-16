@@ -1,5 +1,7 @@
 
+
 package cl.aquachile.backend.archivo.controller;
+import cl.aquachile.backend.common.security.AccesoEvaluador;
 
 import cl.aquachile.backend.archivo.entity.CvAdjunto;
 import cl.aquachile.backend.archivo.repository.CvAdjuntoRepository;
@@ -21,6 +23,7 @@ import java.util.UUID;
 @RequestMapping("/api/postulaciones")
 public class CvPostulacionController {
 
+    @Autowired private AccesoEvaluador acceso;
     private final CvAdjuntoRepository adjuntos;
     private final PostulacionRepository postulaciones;
     private final Path root;
@@ -104,6 +107,7 @@ public class CvPostulacionController {
 
     @GetMapping("/{id}/cv")
     public ResponseEntity<byte[]> descargar(@PathVariable UUID id) {
+        if(AccesoEvaluador.esEvaluador()) acceso.postulacion(id);
 
         var cv = adjuntos.findByPostulacionId(id)
                 .orElseThrow(() -> new ResponseStatusException(

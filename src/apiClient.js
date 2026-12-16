@@ -127,8 +127,8 @@ export async function apiFetch(ruta, opciones = {}) {
   return respuesta.json();
 }
 
-export async function loginApi(correo, password) {
-  const respuesta = await apiFetch("/api/auth/login", {
+async function iniciarSesionApi(ruta, correo, password, proveedor) {
+  const respuesta = await apiFetch(ruta, {
     method: "POST",
     body: JSON.stringify({
       correo,
@@ -161,9 +161,18 @@ export async function loginApi(correo, password) {
     },
   };
 
+  if (proveedor) sesion.proveedor = proveedor;
   guardarSesionApi(sesion);
 
   return sesion;
+}
+
+export function loginApi(correo, password) {
+  return iniciarSesionApi("/api/auth/login", correo, password);
+}
+
+export function loginEntraSimuladoApi(correo, password) {
+  return iniciarSesionApi("/api/auth/entra-simulado", correo, password, "ENTRA_SIMULADO");
 }
 
 export async function obtenerUsuarioActualApi() {

@@ -25,6 +25,23 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
+    /**
+     * Simulación académica del acceso corporativo. No contacta Microsoft ni
+     * acepta tokens externos: exige cuenta local activa, dominio corporativo
+     * y contraseña válida, y emite el JWT normal del backend.
+     */
+    public LoginResponse loginEntraSimulado(LoginRequest request) {
+        String correo = request.correo() == null ? "" :
+                request.correo().trim().toLowerCase(java.util.Locale.ROOT);
+        int arroba = correo.indexOf('@');
+        if (arroba <= 0 || arroba != correo.lastIndexOf('@')
+                || !correo.substring(arroba + 1).equals("aquachile.cl")) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "El acceso corporativo simulado requiere un correo @aquachile.cl");
+        }
+        return login(new LoginRequest(correo, request.password()));
+    }
+
     public LoginResponse login(LoginRequest request) {
         try {
             authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(
@@ -34,6 +51,9 @@ public class AuthService {
         }
         Usuario usuario = repository.buscarPorCorreo(request.correo())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas"));
+        if (!usuario.activo()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Credenciales inválidas");
+        }
         return new LoginResponse(jwtService.generarToken(usuario.correo(), usuario.rol()),
                 "Bearer", usuario.correo(), usuario.nombre(), usuario.rol(), jwtService.obtenerExpiracion());
     }

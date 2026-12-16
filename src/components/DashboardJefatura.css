@@ -1,0 +1,131 @@
+/* Los indicadores conservan el tema corporativo; cada estado tiene su acento. */
+.card.caja.jefatura-kpi {
+  --kpi-acento: #33678f;
+  --kpi-fondo: #eaf3fb;
+  --kpi-texto: #214967;
+  min-height: 92px;
+  padding: 15px 18px;
+  border: 1px solid color-mix(in srgb, var(--kpi-acento) 22%, var(--bs-border-color));
+  border-left: 4px solid var(--kpi-acento);
+  border-radius: 8px;
+  background: var(--kpi-fondo);
+  color: var(--kpi-texto);
+  box-shadow: 0 2px 5px rgba(36, 52, 65, .05);
+}
+
+.card.caja.jefatura-kpi--solicitudes {
+  --kpi-acento: #2474b5;
+  --kpi-fondo: #e7f1fc;
+  --kpi-texto: #174a75;
+}
+.card.caja.jefatura-kpi--pendientes {
+  --kpi-acento: #d09522;
+  --kpi-fondo: #fff3d9;
+  --kpi-texto: #7a4d09;
+}
+.card.caja.jefatura-kpi--proceso {
+  --kpi-acento: #3878c5;
+  --kpi-fondo: #e8f0ff;
+  --kpi-texto: #254f8d;
+}
+.card.caja.jefatura-kpi--finalizadas {
+  --kpi-acento: #278866;
+  --kpi-fondo: #e5f5ed;
+  --kpi-texto: #1b654c;
+}
+.card.caja.jefatura-kpi--vencidas {
+  --kpi-acento: #c64b52;
+  --kpi-fondo: #fce9e9;
+  --kpi-texto: #942f39;
+}
+.card.caja.jefatura-kpi--sin-plazo {
+  --kpi-acento: #b97828;
+  --kpi-fondo: #fbeedc;
+  --kpi-texto: #80501a;
+}
+.card.caja.jefatura-kpi--sin-asignar {
+  --kpi-acento: #7d64b5;
+  --kpi-fondo: #f0eafb;
+  --kpi-texto: #624695;
+}
+.card.caja.jefatura-kpi--entrevistas {
+  --kpi-acento: #268698;
+  --kpi-fondo: #e1f4f6;
+  --kpi-texto: #205e69;
+}
+
+.jefatura-kpi__titulo {
+  font-size: .86rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.jefatura-kpi__valor {
+  font-size: 1.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  margin-top: 6px;
+}
+
+/* Botones locales a Indicadores: no cambian roles ni navegación del sidebar. */
+.jefatura-secciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 7px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 9px;
+  background: var(--caja-bg, var(--bs-body-bg));
+}
+.jefatura-secciones__boton {
+  flex: 0 1 auto;
+  min-width: 150px;
+  min-height: 38px;
+  padding: 9px 20px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--bs-body-color);
+  font-size: .9rem;
+  font-weight: 600;
+  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.jefatura-secciones__boton:hover {
+  background: var(--bs-tertiary-bg);
+}
+.jefatura-secciones__boton[aria-pressed="true"] {
+  background: var(--alt-azul, #344f5d);
+  border-color: var(--alt-azul, #344f5d);
+  color: white;
+  box-shadow: 0 2px 5px rgba(36, 52, 65, .17);
+}
+.jefatura-secciones__boton:focus-visible {
+  outline: 2px solid #2474b5;
+  outline-offset: 2px;
+}
+
+.jefatura-vista {
+  min-width: 0;
+  animation: jefatura-vista-entrada .23s ease-out both;
+}
+@keyframes jefatura-vista-entrada {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+[data-bs-theme="dark"] .card.caja.jefatura-kpi {
+  background: color-mix(in srgb, var(--kpi-acento) 21%, #1c2831);
+  color: color-mix(in srgb, var(--kpi-acento) 40%, white);
+  border-color: color-mix(in srgb, var(--kpi-acento) 38%, #1c2831);
+  border-left-color: var(--kpi-acento);
+}
+@media (max-width: 575px) {
+  .card.caja.jefatura-kpi { min-height: 100px; padding: 12px; }
+  .jefatura-secciones__boton { flex: 1 1 130px; min-width: 0; padding-inline: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jefatura-secciones__boton { transition: none; }
+  .jefatura-vista { animation: none; }
+}

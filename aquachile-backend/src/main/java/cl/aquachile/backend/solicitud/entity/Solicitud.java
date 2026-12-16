@@ -21,6 +21,7 @@ public class Solicitud {
 
     private LocalDate fechaSolicitud;
     private LocalDate fechaEvaluacion;
+    private LocalDate fechaLimite;
     protected Solicitud() {}
 
     public Solicitud(UUID id, UUID postulacionId, UUID evaluadorId, String estado, String observaciones) {
@@ -36,6 +37,8 @@ public class Solicitud {
         this.fechaEvaluacion=fechaEvaluacion;
     }
 
+    public LocalDate fechaLimite(){return fechaLimite;}
+    public void fijarFechaLimite(LocalDate fecha){this.fechaLimite=fecha;}
     public LocalDate fechaSolicitud(){return fechaSolicitud;}
     public LocalDate fechaEvaluacion(){return fechaEvaluacion;}
     public UUID id() { return id; }

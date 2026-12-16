@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { HistorialModal } from "./HistorialSolicitudes";
 import CarpetaPrivada from "./CarpetaPrivada";
 import EntrevistaCalendar from "./EntrevistaCalendar";
 import { useEffect, useMemo, useState, useRef } from "react";
@@ -15,7 +16,7 @@ const normalizar = (valor) => {
 const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const estadoApi = (v) => ({ Pendiente: "PENDIENTE", "En proceso": "EN_PROCESO", Finalizada: "FINALIZADA" })[v];
 
-export default function GestionPostgreSQL({ vista, sesion }) {
+export default function GestionPostgreSQL({ vista, sesion, navegacion }) {
   const [datos, setDatos] = useState({ postulantes: [], postulaciones: [], ofertas: [], solicitudes: [] });
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -26,6 +27,7 @@ export default function GestionPostgreSQL({ vista, sesion }) {
   const [candidato, setCandidato] = useState({ nombre: "", correo: "", telefono: "", rut: "" });
   const [solicitud, setSolicitud] = useState({ postulacionId: "", observaciones: "" });
   const [edicion, setEdicion] = useState(null); const [entrevistaActiva, setEntrevistaActiva] = useState(null);
+  const [historialId, setHistorialId] = useState(null);
   const [carpetaId, setCarpetaId] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const [evaluadores, setEvaluadores] = useState([]);
@@ -245,6 +247,12 @@ export default function GestionPostgreSQL({ vista, sesion }) {
   }
 
 
+  async function guardarPlazo(e, s) {
+    e.preventDefault();
+    const fechaLimite = new FormData(e.currentTarget).get("fechaLimite") || null;
+    await ejecutar(() => apiFetch(`/api/solicitudes/${s.id}/plazo`, { method: "PATCH", body: JSON.stringify({ fechaLimite }) }), "Fecha límite actualizada.");
+  }
+
   async function cambiarEstado(s, estado) {
     const body = { postulacionId: s.postulacionId, evaluadorId: s.evaluadorId || null,
       observaciones: s.observaciones || "", estado: estadoApi(estado), fechaSolicitud: s.fechaSolicitud || hoy(),
@@ -310,9 +318,10 @@ export default function GestionPostgreSQL({ vista, sesion }) {
 
 
   return <section>
-    <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div className="gestion-toolbar d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <h1 className="h3 mb-0 ac-page-heading">{vista === "candidatos" ? "Candidatos" : "Solicitudes de evaluación"}</h1>
-      <button className="btn btn-outline-primary btn-sm" onClick={actualizar}>Actualizar desde PostgreSQL</button>
+      {navegacion}
+      <button type="button" className="btn btn-outline-primary btn-sm ms-auto" onClick={actualizar}>Actualizar desde PostgreSQL</button>
     </div>
     {error && <div role="alert" className="alert alert-danger">{error}</div>}
     {aviso && <div role="status" className="alert alert-success">{aviso}</div>}
@@ -321,7 +330,7 @@ export default function GestionPostgreSQL({ vista, sesion }) {
       <div className="card card-body caja caja--azul mb-3">
         <div className="d-flex flex-wrap justify-content-between gap-2 mb-3">
           <input aria-label="Buscar registros" className="form-control" style={{ maxWidth: 390 }} placeholder="Buscar por nombre, correo, oferta o estado" value={busqueda} onChange={e => setBusqueda(e.target.value)} />
-          {vista === "candidatos" ? <button
+          {sesion.rolApi === "EVALUADOR" || (vista === "solicitudes" && sesion.rolApi !== "ADMIN") ? null : vista === "candidatos" ? <button
             type="button"
             className="btn btn-success"
             onClick={() => {
@@ -349,7 +358,7 @@ export default function GestionPostgreSQL({ vista, sesion }) {
             </button>}
             
         </div>
-        {vista === "candidatos" && formCandidato && <form onSubmit={agregarCandidato} className="border rounded p-3 mb-3" noValidate>
+        {sesion.rolApi !== "EVALUADOR" && vista === "candidatos" && formCandidato && <form onSubmit={agregarCandidato} className="border rounded p-3 mb-3" noValidate>
           <h2 className="h5">Registrar postulante en PostgreSQL</h2>
           {campo("Nombre completo", "nombre", candidato,setCandidato,erroresCandidato)}
           {campo("Correo", "correo", candidato,setCandidato,erroresCandidato,"email","nombre@correo.cl")}
@@ -357,7 +366,7 @@ export default function GestionPostgreSQL({ vista, sesion }) {
           {campo("RUT", "rut", candidato, setCandidato,erroresCandidato,"text","12.345.678-5")}
           <button className="btn btn-primary" disabled={guardando}>Guardar candidato</button>
         </form>}
-        {vista === "solicitudes" && formSolicitud && <form onSubmit={agregarSolicitud} className="border rounded p-3 mb-3" noValidate>
+        {sesion.rolApi === "ADMIN" && vista === "solicitudes" && formSolicitud && <form onSubmit={agregarSolicitud} className="border rounded p-3 mb-3" noValidate>
           <h2 className="h5">Crear solicitud de evaluación</h2>
           <label className="form-label d-block">Postulación
             <select
@@ -458,23 +467,31 @@ export default function GestionPostgreSQL({ vista, sesion }) {
         </form>}
         {vista === "candidatos" ? <>
           <p className="text-secondary small">{datos.postulantes.length} postulantes registrados en PostgreSQL.</p>
-          <div className="table-responsive ac-table-scroll" tabIndex={0} aria-label="Tabla de candidatos"><table className="table table-hover align-middle ac-candidatos-table"><thead><tr><th>Nombre</th><th>Correo</th><th>RUT</th><th>Postulaciones</th>{sesion.rolApi === "ADMIN" && <th>Carpeta privada</th>}</tr></thead><tbody>
-            {filasCandidatos.map(p => <tr key={p.id}><td>{p.nombre}</td><td>{p.correo}</td><td>{p.rut || "—"}</td><td>{postulaciones.filter(x => x.postulanteId === p.id).length}</td>{sesion.rolApi === "ADMIN" && <td><div className="d-flex flex-column gap-2">{postulaciones.filter(x => x.postulanteId === p.id).map(x => <button key={x.id} type="button" className="btn btn-outline-primary btn-sm" aria-expanded={carpetaId === x.id} onClick={() => setCarpetaId(carpetaId === x.id ? null : x.id)}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="me-2"><path d="M3 7V5h7l2 3h9v12H3z"/></svg> {x.oferta?.titulo || "Ver carpeta"}</button>)}</div></td>}</tr>)}
+          <div className="table-responsive ac-table-scroll" tabIndex={0} aria-label="Tabla de candidatos"><table className="table table-hover align-middle ac-candidatos-table"><thead><tr><th>Nombre</th><th>Correo</th><th>RUT</th><th>Postulaciones</th>{["ADMIN","EVALUADOR"].includes(sesion.rolApi) && <th>Carpeta privada</th>}</tr></thead><tbody>
+            {filasCandidatos.map(p => <tr key={p.id}><td>{p.nombre}</td><td>{p.correo}</td><td>{p.rut || "—"}</td><td>{postulaciones.filter(x => x.postulanteId === p.id).length}</td>{["ADMIN","EVALUADOR"].includes(sesion.rolApi) && <td><div className="d-flex flex-column gap-2">{postulaciones.filter(x => x.postulanteId === p.id).map(x => <button key={x.id} type="button" className="btn btn-outline-primary btn-sm" aria-expanded={carpetaId === x.id} onClick={() => setCarpetaId(carpetaId === x.id ? null : x.id)}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="me-2"><path d="M3 7V5h7l2 3h9v12H3z"/></svg> {x.oferta?.titulo || "Ver carpeta"}</button>)}</div></td>}</tr>)}
           </tbody></table></div>
-          {sesion.rolApi === "ADMIN" && carpetaId && postulaciones.some(x => x.id === carpetaId) && createPortal(<CarpetaModal onClose={() => setCarpetaId(null)} titulo={postulaciones.find(x => x.id === carpetaId)?.oferta?.titulo}><CarpetaPrivada key={carpetaId} id={carpetaId} abrirInicialmente /></CarpetaModal>, document.body)}
+          {["ADMIN","EVALUADOR"].includes(sesion.rolApi) && carpetaId && postulaciones.some(x => x.id === carpetaId) && createPortal(<CarpetaModal onClose={() => setCarpetaId(null)} titulo={postulaciones.find(x => x.id === carpetaId)?.oferta?.titulo}><CarpetaPrivada key={carpetaId} id={carpetaId} abrirInicialmente /></CarpetaModal>, document.body)}
         </> : <>
           <p className="text-secondary small">{datos.solicitudes.length} solicitudes de evaluación y {postulaciones.length} postulaciones reales. Las postulaciones sin solicitud aún pueden evaluarse con IA.</p>
           <div className="table-responsive ac-table-scroll" tabIndex={0} aria-label="Tabla de solicitudes"><table className="table table-hover align-middle ac-solicitudes-table"><thead><tr><th>Postulante</th><th>Oferta</th><th>Estado</th><th>Fecha</th><th>Actualizar estado</th><th>Observaciones</th></tr></thead><tbody>
-            {filasSolicitudes.map(s => <tr key={s.id} className={(entrevistaActiva || edicion?.id) ? ((entrevistaActiva || edicion?.id) === s.id ? "ac-selected" : "ac-muted") : ""}><td>{s.postulacion?.persona?.nombre || "Postulante"}</td><td>{s.postulacion?.oferta?.titulo || "Oferta"}</td><td>{normalizar(s.estado)}</td><td>{s.fechaSolicitud || "—"}</td><td><select aria-label={`Estado de ${s.postulacion?.persona?.nombre || s.id}`} className="form-select form-select-sm" disabled={guardando} value={normalizar(s.estado)} onChange={e => cambiarEstado(s, e.target.value)}>{ESTADOS.map(v => <option key={v}>{v}</option>)}</select>{sesion.rolApi === "ADMIN" && <div className="mt-2 text-start"><label className="small text-secondary d-block mb-1">Evaluador</label><select aria-label={`Evaluador de ${s.postulacion?.persona?.nombre || s.id}`} className="form-select form-select-sm" disabled={guardando || !!errorEvaluadores} value={s.evaluadorId || ""} onChange={e => asignarEvaluador(s,e.target.value)}><option value="">Sin asignar</option>{s.evaluadorId && !evaluadores.some(u=>u.id===s.evaluadorId) && <option value={s.evaluadorId}>Responsable actual</option>}{evaluadores.map(u=><option key={u.id} value={u.id}>{u.nombre}</option>)}</select></div>}</td><td style={{minWidth: 250}}>{edicion?.id === s.id ? <div className="ac-edit-panel ac-expand">
+            {filasSolicitudes.map(s => <tr key={s.id} className={(entrevistaActiva || edicion?.id) ? ((entrevistaActiva || edicion?.id) === s.id ? "ac-selected" : "ac-muted") : ""}><td>{s.postulacion?.persona?.nombre || "Postulante"}</td><td>{s.postulacion?.oferta?.titulo || "Oferta"}</td><td>{normalizar(s.estado)}</td><td>{s.fechaSolicitud || "—"}
+              {sesion.rolApi === "ADMIN" ? <form key={s.fechaLimite || "sin-plazo"} className="mt-2" onSubmit={e=>guardarPlazo(e,s)}>
+                <label className="small text-secondary d-block">Fecha límite
+                  <input className="form-control form-control-sm" type="date" name="fechaLimite" defaultValue={s.fechaLimite || ""} min={s.fechaSolicitud || undefined} disabled={guardando}/>
+                </label><button className="btn btn-outline-secondary btn-sm mt-1" disabled={guardando}>Guardar plazo</button>
+              </form> : <div className="small text-secondary">Plazo: {s.fechaLimite || "Sin definir"}</div>}
+              <button className="btn btn-outline-secondary btn-sm mt-2" type="button" onClick={()=>setHistorialId(s.id)}>Ver historial</button>
+            </td><td><select aria-label={`Estado de ${s.postulacion?.persona?.nombre || s.id}`} className="form-select form-select-sm" disabled={guardando} value={normalizar(s.estado)} onChange={e => cambiarEstado(s, e.target.value)}>{ESTADOS.map(v => <option key={v}>{v}</option>)}</select>{sesion.rolApi === "ADMIN" && <div className="mt-2 text-start"><label className="small text-secondary d-block mb-1">Evaluador</label><select aria-label={`Evaluador de ${s.postulacion?.persona?.nombre || s.id}`} className="form-select form-select-sm" disabled={guardando || !!errorEvaluadores} value={s.evaluadorId || ""} onChange={e => asignarEvaluador(s,e.target.value)}><option value="">Sin asignar</option>{s.evaluadorId && !evaluadores.some(u=>u.id===s.evaluadorId) && <option value={s.evaluadorId}>Responsable actual</option>}{evaluadores.map(u=><option key={u.id} value={u.id}>{u.nombre}</option>)}</select></div>}</td><td style={{minWidth: 250}}>{edicion?.id === s.id ? <div className="ac-edit-panel ac-expand">
               <textarea aria-label="Editar observaciones" className="form-control" maxLength={2000} value={edicion.texto} disabled={guardando} onChange={e => setEdicion({id:s.id,texto:e.target.value})}/>
               <small>{edicion.texto.length}/2000</small>
               <div className="d-flex gap-2 mt-2"><button type="button" className="btn btn-primary btn-sm" disabled={guardando} onClick={() => guardarObservaciones(s)}>Guardar</button><button type="button" className="btn btn-outline-secondary btn-sm" disabled={guardando} onClick={() => setEdicion(null)}>Cancelar</button></div>
             </div> : <><div className="ac-observacion-box" style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{s.observaciones || "Sin observaciones"}</div><button type="button" className="btn btn-outline-primary btn-sm mt-1" disabled={guardando} onClick={() => {setEntrevistaActiva(null);setEdicion({id:s.id,texto:s.observaciones || ""});}}>Editar observaciones</button></>}<EntrevistaCalendar id={s.id} abierto={entrevistaActiva === s.id} setAbierto={v => {setEntrevistaActiva(v ? s.id : null); if(v) setEdicion(null);}}/></td></tr>)}
           </tbody></table></div>
-          {filasSolicitudes.length === 0 && <p>No hay solicitudes de evaluación registradas. Puedes crear una a partir de una postulación.</p>}
+          {filasSolicitudes.length === 0 && <p>{sesion.rolApi === "EVALUADOR" ? "No tienes solicitudes de evaluación asignadas." : "No hay solicitudes de evaluación registradas. Puedes crear una a partir de una postulación."}</p>}
         </>}
       </div>
     </>}
+    {historialId && filasSolicitudes.some(s=>s.id===historialId) && <HistorialModal id={historialId} titulo={filasSolicitudes.find(s=>s.id===historialId)?.postulacion?.persona?.nombre || "Solicitud"} cerrar={()=>setHistorialId(null)}/>}
   </section>;
 }
 

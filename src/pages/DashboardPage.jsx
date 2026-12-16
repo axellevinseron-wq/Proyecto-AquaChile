@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
+import DashboardJefatura from "../components/DashboardJefatura";
 import IndicadorCard from "../components/IndicadorCard";
 import GestionPostgreSQL from "../components/GestionPostgreSQL";
 import Calendario from "../components/Calendario";
@@ -34,7 +35,7 @@ function DashboardPage({ sesion }) {
   const [errorIndicadores, setErrorIndicadores] = useState("");
 
   useEffect(() => {
-    if (vista !== "inicio" && vista !== "indicadores") return undefined;
+    if ((vista !== "inicio" && vista !== "indicadores") || (esAdmin && vista === "indicadores")) return undefined;
     let activo = true;
     Promise.all([
       apiFetch("/api/postulantes"),
@@ -53,7 +54,7 @@ function DashboardPage({ sesion }) {
       }
     });
     return () => { activo = false; };
-  }, [vista, sesion.rolApi]);
+  }, [vista, sesion.rolApi, esAdmin]);
 
   // Se presentan las postulaciones reales, incluidas las cargadas al iniciar
   // Spring Boot. Si una postulación tiene solicitud de evaluación, se usa
@@ -108,7 +109,7 @@ function DashboardPage({ sesion }) {
       : null;
 
   const tarjetas = (
-    <section className="row g-3 mb-4" aria-label="Indicadores del proceso">
+    <section className={`row g-3 mb-4${vista === "inicio" ? " inicio-indicadores" : ""}`} aria-label="Indicadores del proceso">
       {indicadoresReales.map((indicador) => (
         <IndicadorCard
           key={indicador.id}
@@ -152,7 +153,8 @@ function DashboardPage({ sesion }) {
         </>
       )}
 
-      {vista === "indicadores" && (
+      {vista === "indicadores" && esAdmin && <DashboardJefatura />}
+      {vista === "indicadores" && !esAdmin && (
         <>
           <h1 className="h3 mb-3 ac-page-heading">Indicadores</h1>
           {estadoIndicadores}
@@ -183,27 +185,31 @@ function DashboardPage({ sesion }) {
       )}
 
       {(vista === "candidatos" || vista === "solicitudes") && (
-        <>
-          <div className="gestion-cambio" role="group" aria-label="Cambiar entre candidatos y solicitudes">
-            {[
-              { id: "candidatos", texto: "Candidatos" },
-              { id: "solicitudes", texto: "Solicitudes" },
-            ]
-              .filter((opcion) => sesion.permisos?.[opcion.id] !== false)
-              .map((opcion) => (
-                <button
-                  key={opcion.id}
-                  type="button"
-                  className={vista === opcion.id ? "gestion-cambio__boton activo" : "gestion-cambio__boton"}
-                  aria-pressed={vista === opcion.id}
-                  onClick={() => navigate("/" + opcion.id)}
-                >
-                  {opcion.texto}
-                </button>
-              ))}
-          </div>
-          <GestionPostgreSQL key={vista} vista={vista} sesion={sesion} />
-        </>
+        <GestionPostgreSQL
+          key={vista}
+          vista={vista}
+          sesion={sesion}
+          navegacion={
+            <div className="gestion-cambio" role="group" aria-label="Cambiar entre candidatos y solicitudes">
+              {[
+                { id: "candidatos", texto: "Candidatos" },
+                { id: "solicitudes", texto: "Solicitudes" },
+              ]
+                .filter((opcion) => sesion.permisos?.[opcion.id] !== false)
+                .map((opcion) => (
+                  <button
+                    key={opcion.id}
+                    type="button"
+                    className={vista === opcion.id ? "gestion-cambio__boton activo" : "gestion-cambio__boton"}
+                    aria-pressed={vista === opcion.id}
+                    onClick={() => navigate("/" + opcion.id)}
+                  >
+                    {opcion.texto}
+                  </button>
+                ))}
+            </div>
+          }
+        />
       )}
 
       {vista === "evaluacion-cv" && <EvaluacionCvPage />}
