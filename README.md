@@ -268,11 +268,11 @@ La versión de demostración está publicada en tres plataformas independientes.
 
 | Servicio | Dirección |
 |---|---|
-| Aplicación web (Vercel) | [AquaChile](https://aquachile-frontend.vercel.app) |
-| Portal público | [Ofertas laborales](https://aquachile-frontend.vercel.app/empleos) |
-| Acceso interno | [Iniciar sesión](https://aquachile-frontend.vercel.app/acceso) |
+| Aplicación web (Vercel) | [AquaChile](https://aquachile-frontend-eft.vercel.app/) |
+| Portal público | [Ofertas laborales](https://aquachile-frontend-eft.vercel.app/empleos) |
+| Acceso interno | [Iniciar sesión](https://aquachile-frontend-eft.vercel.app/acceso) |
 | Backend (Render) | https://aquachile-backend-1784.onrender.com |
-| Swagger | [API REST](https://aquachile-backend-1784.onrender.com/swagger-ui/index.html) |
+| Swagger | [API REST](https://aquachile-backend-eft.onrender.com/swagger-ui/index.html) |
 | Base de datos | Neon PostgreSQL, base `aquachile_prod` |
 
 ### Backend: Render
